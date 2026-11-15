@@ -16,6 +16,7 @@ Jede Übung endet mit Aufgaben oder Fragen zum Selbermachen.
 - [x] **Rechengeschichten:** Textaufgaben mit mal und geteilt.
 - [ ] **Gleiche Einheit:** erst alles in dieselbe Einheit umrechnen, dann rechnen (in Arbeit).
 - [x] **Brüche:** Teil und Ganzes, als Streifen oder Pizza.
+- [x] **Und, oder, nicht:** Logik mit zwei Kreisen. Was heißt und, oder, nicht, und warum ist beim Oder auch beides erlaubt?
 - [ ] **Negative Zahlen:** der Zahlenstrahl geht unter 0 weiter, mit Thermometer und Meeresspiegel. Abstand über die 0 hinweg.
 - [ ] **Bündeln in Zehnern:** Stellenwerte, Kommazahlen und Einheiten (m, cm, kg, g) folgen demselben Prinzip.
 - [ ] **Prozente und Kreisdiagramme:** Anteile vom Ganzen, als Fortsetzung der Brüche.
