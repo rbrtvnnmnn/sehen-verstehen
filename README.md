@@ -2,7 +2,7 @@
 
 Interaktive Übungen für alle, die verstehen statt auswendig lernen wollen. Die Idee: Was man einmal gesehen hat, versteht man. Und was man versteht, muss man nicht auswendig lernen.
 
-Angefangen hat es mit Mathe („Mathe sehen“). Dazu kommen nach und nach Naturwissenschaften („Natur sehen“) und Rechtschreibung („Sprache sehen“).
+Angefangen hat es mit Mathe („Mathe sehen“). Dazu kommen nach und nach Naturwissenschaften („Natur sehen“), Rechtschreibung („Sprache sehen“) und Logik („Logik sehen“).
 
 ## Die Übungen
 
@@ -16,7 +16,6 @@ Jede Übung endet mit Aufgaben oder Fragen zum Selbermachen.
 - [x] **Rechengeschichten:** Textaufgaben mit mal und geteilt.
 - [ ] **Gleiche Einheit:** erst alles in dieselbe Einheit umrechnen, dann rechnen (in Arbeit).
 - [x] **Brüche:** Teil und Ganzes, als Streifen oder Pizza.
-- [x] **Und, oder, nicht:** Logik mit zwei Kreisen. Was heißt und, oder, nicht, und warum ist beim Oder auch beides erlaubt?
 - [ ] **Negative Zahlen:** der Zahlenstrahl geht unter 0 weiter, mit Thermometer und Meeresspiegel. Abstand über die 0 hinweg.
 - [ ] **Bündeln in Zehnern:** Stellenwerte, Kommazahlen und Einheiten (m, cm, kg, g) folgen demselben Prinzip.
 - [ ] **Prozente und Kreisdiagramme:** Anteile vom Ganzen, als Fortsetzung der Brüche.
@@ -26,6 +25,10 @@ Jede Übung endet mit Aufgaben oder Fragen zum Selbermachen.
 - [x] **Tag, Nacht und Jahreszeiten:** Die Erde dreht sich und wandert mit schräger Achse um die Sonne, zum Selberdrehen.
 - [x] **Kurz oder lang?:** Rechtschreibung nach dem Klang. i oder ie, s, ss oder ß und doppelte Mitlaute.
 - [x] **Groß oder klein?:** Satzanfang, Begleiter und Artikelprobe, Schritt für Schritt im Satz.
+- [x] **Und, oder, nicht:** Logik mit zwei Kreisen. Was heißt und, oder, nicht, und warum ist beim Oder auch beides erlaubt?
+- [x] **Alle, einige, keine:** Kreis im Kreis, Überlappung oder getrennt. „Alle“-Sätze darf man nicht umdrehen.
+- [x] **Wenn … dann:** Was ein Wenn-dann-Satz verspricht und warum man nicht rückwärts schließen darf.
+- [x] **Logikrätsel:** Mit einer Tabelle ankreuzen und ausschließen, bis nur eine Lösung bleibt.
 - [ ] **Kreisläufe:** Wasserkreislauf, Blutkreislauf, Nahrungskette, gern als Animation.
 - [ ] **Oberfläche und Volumen:** Warum haben Elefanten große Ohren und warum frieren kleine Tiere schneller?
 

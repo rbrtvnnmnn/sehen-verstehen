@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alle, einige, keine</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Layout: same Karopapier world as und-oder-nicht. Circle workshop (pick the picture, things fly into place), Umdreh-Falle, Nicht-alle row of children, rule cards with mini diagrams, 10-task round. */
+:root{
+  --paper:#fbfcff; --grid:#e3e9f5; --ink:#1a2342; --ink-soft:#56607c;
+  --pen:#2447c9; --pen-ink:#ffffff; --card:#ffffff; --line:#cdd6ea;
+  --a:#16796d; --b:#8a3fc7; --ok:#1f8a4c; --no:#c2410c;
+  --display:"Bricolage Grotesque","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#17241e; --grid:#20322a; --ink:#eef4ef; --ink-soft:#a7b8ae;
+    --pen:#9db8ff; --pen-ink:#0f1830; --card:#1e2f27; --line:#33493e;
+    --a:#5fd8c8; --b:#d0a2ff; --ok:#5fd08d; --no:#ff9a62; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#17241e; --grid:#20322a; --ink:#eef4ef; --ink-soft:#a7b8ae;
+  --pen:#9db8ff; --pen-ink:#0f1830; --card:#1e2f27; --line:#33493e;
+  --a:#5fd8c8; --b:#d0a2ff; --ok:#5fd08d; --no:#ff9a62; color-scheme:dark;
+}
+body{
+  margin:0; background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px;
+  color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
+}
+[hidden]{display:none!important}
+.wrap{
+  max-width:980px; margin:0 auto; display:grid; gap:44px;
+  padding-block:28px 72px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--display); text-wrap:balance; margin:0; line-height:1.08}
+h1{font-size:clamp(38px,7vw,58px); font-weight:800; letter-spacing:-.02em}
+h2{font-size:clamp(24px,4vw,32px); font-weight:750}
+p{margin:0}
+a{color:var(--pen)}
+.lede{font-size:19px; color:var(--ink-soft); max-width:54ch; margin-top:10px}
+.eyebrow{font:700 13px/1 var(--body); letter-spacing:.09em; text-transform:uppercase; color:var(--pen)}
+.sec-head{display:grid; gap:10px; max-width:62ch}
+.hint-line{color:var(--ink-soft); font-size:15px}
+.card{
+  background:var(--card); border:1.5px solid var(--line); border-radius:22px;
+  box-shadow:5px 5px 0 var(--line); padding:clamp(18px,3.5vw,32px); min-width:0;
+  display:grid; gap:18px;
+}
+.out{font-size:19px; max-width:62ch; min-height:1.6em}
+.out b{font-family:var(--display)}
+.out.ok{color:var(--ok)} .out.no{color:var(--no)}
+
+/* diagrams */
+.venn{display:block; width:100%; height:auto; overflow:visible; user-select:none; -webkit-user-select:none}
+.big{max-width:720px}
+.box{fill:none; stroke:var(--ink-soft); stroke-width:2}
+.ca,.cb{stroke-width:4}
+.ca{fill:color-mix(in srgb,var(--a) 10%,transparent); stroke:var(--a)}
+.cb{fill:color-mix(in srgb,var(--b) 10%,transparent); stroke:var(--b)}
+.la,.lb{font-family:var(--display); font-weight:800}
+.la{fill:var(--a)} .lb{fill:var(--b)}
+.hidden{opacity:0}
+.anim .ca,.anim .cb,.anim .la,.anim .lb,.anim .it{transition:transform .7s cubic-bezier(.3,.7,.3,1), opacity .4s}
+.tray{fill:color-mix(in srgb,var(--ink) 4%,transparent); stroke:var(--line); stroke-width:2; stroke-dasharray:7 7}
+.it text{font-size:40px}
+.it .bad-ring{fill:color-mix(in srgb,var(--no) 12%,transparent); stroke:var(--no); stroke-width:3; opacity:0; transition:opacity .3s}
+.it.bad .bad-ring{opacity:1}
+.it.bad .sh{animation:shake .45s 2}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.dot .dt{fill:var(--pen)}
+.dot.ghost .dt{fill:color-mix(in srgb,var(--pen) 15%,transparent); stroke:var(--pen); stroke-width:3; stroke-dasharray:6 5}
+.dot text{fill:var(--ink); font:700 26px var(--body)}
+.dot .q{fill:var(--pen); font:800 22px var(--display)}
+
+.chips{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.chips .lbl{font-size:14px; color:var(--ink-soft)}
+.chip{
+  font:600 15px/1 var(--display); color:var(--ink); background:var(--paper);
+  border:1.5px solid var(--line); border-radius:999px; padding:7px 12px; cursor:pointer;
+}
+.chip:hover,.chip.sel{border-color:var(--pen); color:var(--pen)}
+.chip.solved::after{content:" ✓"; color:var(--ok)}
+.picks{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-width:560px}
+.pick{padding:6px; border-radius:14px; border:2px solid var(--line); background:var(--paper); cursor:pointer; min-width:0}
+.pick:hover{border-color:var(--pen)}
+.pick.right{border-color:var(--ok); box-shadow:inset 0 0 0 2px var(--ok)}
+.pick.wrong{border-color:var(--no); opacity:.65}
+.pick:disabled{cursor:default}
+
+.claim{font:750 clamp(22px,3.6vw,30px)/1.3 var(--display); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap}
+.claim .m{font-size:1.1em}
+.claim.ok .m{color:var(--ok)} .claim.no .m{color:var(--no)}
+.claim.no .s{text-decoration:line-through; text-decoration-color:var(--no); text-decoration-thickness:3px}
+
+/* children row */
+.kids{display:flex; flex-wrap:wrap; gap:10px}
+.kid{
+  position:relative; width:68px; height:88px; border-radius:14px; border:2px solid var(--line); background:var(--paper);
+  display:grid; grid-template-rows:1fr auto; place-items:center; padding:6px 0; cursor:pointer; font-size:34px; line-height:1;
+}
+.kid .ice{font-size:24px; position:relative}
+.kid.no{border-color:var(--no)}
+.kid.no .ice{opacity:.3; filter:grayscale(1)}
+.kid .x{display:none; position:absolute; left:0; right:0; bottom:9px; color:var(--no); font:800 28px/1 var(--display); text-align:center}
+.kid.no .x{display:block}
+.stm{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.stm li{display:flex; gap:12px; align-items:baseline; font:700 clamp(19px,3vw,22px)/1.3 var(--display)}
+.stm .mk{width:1.4em; flex:none; text-align:center; font-size:1.1em}
+.stm li.t .mk{color:var(--ok)}
+.stm li.f{color:var(--ink-soft)}
+.stm li.f .mk{color:var(--no)}
+
+/* rules */
+.rules{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px}
+.rule{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:18px; display:grid; gap:10px; align-content:start; min-width:0}
+.rule .kind{font:700 13px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft)}
+.rule .verdict{font:800 22px/1.2 var(--display)}
+.rule p{font-size:16px}
+.rule b{font-family:var(--display)}
+.rule .venn{max-width:240px}
+.rule .row{font-size:28px; letter-spacing:4px}
+
+/* trainer */
+.qtop{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font:700 15px/1 var(--display); color:var(--ink-soft)}
+.bar-p{height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:8px}
+.bar-p i{display:block; height:100%; width:0; background:var(--pen); border-radius:99px; transition:width .3s}
+.task{font-size:clamp(20px,3vw,24px); line-height:1.45; max-width:46ch; font-weight:700}
+.task b{font-family:var(--display); color:var(--pen)}
+.sent{font:750 clamp(22px,3.6vw,28px)/1.35 var(--display)}
+.qvenn{max-width:520px}
+.ops{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-width:440px}
+.ops.col{grid-template-columns:minmax(0,1fr); max-width:520px}
+.ops.pics{max-width:560px}
+.op{
+  font:750 clamp(19px,3vw,24px)/1.25 var(--display); text-align:left;
+  padding:12px 14px; border-radius:14px; border:2px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer;
+}
+.ops:not(.col) .op{text-align:center}
+.ops.pics .op{padding:6px}
+.op .em{font-size:1.3em; margin-right:6px}
+.op:hover{border-color:var(--pen)}
+.op.right{border-color:var(--ok); background:color-mix(in srgb,var(--ok) 14%,var(--card)); color:var(--ok)}
+.op.wrong{border-color:var(--no); color:var(--no); opacity:.65}
+.op:disabled{cursor:default}
+.say{font-size:19px; min-height:1.6em; max-width:62ch}
+.say b{font-family:var(--display)}
+.say.ok{color:var(--ok)} .say.no{color:var(--no)}
+.done{font:750 clamp(26px,5vw,38px)/1.15 var(--display)}
+.stage{display:grid; gap:16px}
+.controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+/* Pulsing ring on the button that reveals the next step. */
+.nudge:not(:disabled){animation:nudge 1.8s ease-out infinite}
+@keyframes nudge{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pen) 55%,transparent)}70%,100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--pen) 0%,transparent)}}
+.btn{
+  font:700 19px/1 var(--display); border-radius:14px; padding:14px 22px; cursor:pointer;
+  border:2px solid var(--pen); background:var(--pen); color:var(--pen-ink);
+}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--pen)}
+.btn:focus-visible,.chip:focus-visible,.op:focus-visible,.pick:focus-visible,.kid:focus-visible{outline:3px solid var(--pen); outline-offset:2px}
+
+footer{color:var(--ink-soft); font-size:15px; display:flex; flex-wrap:wrap; gap:6px 18px}
+
+@media (max-width:760px){
+  .rules{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .btn{font-size:17px; padding:12px 18px}
+  .kid{width:60px; height:80px; font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important; animation:none!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Logik</div>
+    <h1>Alle, einige, keine</h1>
+    <p class="lede">Zwei Kreise können auf drei Arten liegen: einer ganz im anderen, überlappend oder getrennt. Jede Art passt zu einem Wort.</p>
+  </header>
+
+  <section class="card" aria-labelledby="w-title">
+    <div class="sec-head">
+      <div class="eyebrow">Die Kreis-Werkstatt</div>
+      <h2 id="w-title">Wie liegen die Kreise?</h2>
+      <p>Wähle ein Bild. Dann sucht sich jedes Ding seinen Platz. Passt das Bild, findet jedes Ding einen Platz.</p>
+    </div>
+    <div class="chips" id="t-chips"><span class="lbl">Thema:</span></div>
+    <div class="big" id="w-diag"></div>
+    <p class="out" id="w-out" aria-live="polite"></p>
+    <div class="picks" id="w-picks"></div>
+    <div class="controls">
+      <button class="btn nudge" type="button" id="w-show">Zeig's mir</button>
+      <button class="btn ghost" type="button" id="w-next">Nächstes Thema</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="u-title">
+    <div class="sec-head">
+      <div class="eyebrow">Falle 1</div>
+      <h2 id="u-title">Umdrehen geht nicht</h2>
+      <p>„Alle Hunde sind Tiere“ stimmt. Aber stimmt es auch andersherum?</p>
+    </div>
+    <p class="claim ok" id="u-claim"></p>
+    <div class="big" id="u-diag"></div>
+    <p class="out" id="u-out" aria-live="polite"></p>
+    <div class="controls"><button class="btn nudge" type="button" id="u-flip">Satz umdrehen</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="k-title">
+    <div class="sec-head">
+      <div class="eyebrow">Falle 2</div>
+      <h2 id="k-title">Nicht alle heißt nicht keiner</h2>
+      <p>Acht Kinder, alle mögen Eis. Tipp ein Kind an, dann mag es kein Eis mehr. Welche Sätze stimmen jetzt?</p>
+    </div>
+    <div class="kids" id="kids"></div>
+    <ul class="stm" id="k-stm"></ul>
+    <p class="out" id="k-out" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="rule-title">
+    <div class="sec-head">
+      <div class="eyebrow">Merke</div>
+      <h2 id="rule-title">Drei Bilder, drei Wörter</h2>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <span class="kind">Alle</span>
+        <span class="verdict">Ein Kreis liegt ganz im anderen.</span>
+        <div data-mini="in|Hunde|Tiere"></div>
+        <p><b>Alle</b> Hunde sind Tiere. Umdrehen geht nicht: <b>Nicht alle</b> Tiere sind Hunde.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Einige</span>
+        <span class="verdict">Die Kreise überlappen.</span>
+        <div data-mini="ov|Obst|rot"></div>
+        <p><b>Einige</b> Früchte sind rot, zum Beispiel die Erdbeere. <b>Einige</b> sind es nicht, zum Beispiel die Banane.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Kein</span>
+        <span class="verdict">Die Kreise berühren sich nicht.</span>
+        <div data-mini="ap|Fische|Säugetiere"></div>
+        <p><b>Kein</b> Fisch ist ein Säugetier. Nichts ist beides. Auch der Wal nicht: Er ist ein Säugetier.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Gegenteil</span>
+        <span class="verdict">Nicht alle ist nicht keiner.</span>
+        <p class="row" aria-hidden="true">😋😋😋😋😋😋😋😖</p>
+        <p>Das Gegenteil von „<b>Alle</b> Kinder mögen Eis“ ist „<b>Nicht alle</b> Kinder mögen Eis“. Ein Kind ohne Eis reicht schon.</p>
+        <p>So kannst du jeden Alle-Satz prüfen: Ein einziges <b>Gegenbeispiel</b> macht ihn falsch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="q-title">
+    <div class="eyebrow">Jetzt du</div>
+    <h2 id="q-title">10 Aufgaben</h2>
+    <div>
+      <div class="qtop"><span id="qpos"></span><span id="qscore"></span></div>
+      <div class="bar-p"><i id="qbar"></i></div>
+    </div>
+    <div id="qbody" class="stage"></div>
+  </section>
+
+  <footer>
+    <a href="index.html">← Alle Übungen</a>
+    <span>Auch hier:</span>
+    <a href="und-oder-nicht.html">Und, oder, nicht</a>
+    <a href="wenn-dann.html">Weiter: Wenn … dann</a>
+  </footer>
+</main>
+
+<script>
+// Klang bei richtiger Antwort: zwei helle Töne, direkt im Browser erzeugt (keine Datei, keine Verbindung nach außen).
+let chimeCtx = null;
+function chime(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    chimeCtx = chimeCtx || new AC();
+    const c = chimeCtx; if (c.state === 'suspended') c.resume();
+    const t0 = c.currentTime + .01, out = c.createGain(); out.gain.value = .22; out.connect(c.destination);
+    [[880, 0], [1318.5, .11]].forEach(([f, d]) => [1, 2].forEach((h, k) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f * h;
+      g.gain.setValueAtTime(0, t0 + d);
+      g.gain.linearRampToValueAtTime(k ? .25 : 1, t0 + d + .01);
+      g.gain.exponentialRampToValueAtTime(.001, t0 + d + (k ? .25 : .6));
+      o.connect(g); g.connect(out); o.start(t0 + d); o.stop(t0 + d + .65);
+    }));
+  } catch (e) {}
+}
+</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ---------- geometry: box 8..692 × 8..392; rel in = A inside B, inv = B inside A, ov = overlap, ap = apart ----------
+  const RELS = ['in', 'inv', 'ov', 'ap'];
+  const G = {
+    in:{A:[300, 235, 110], B:[350, 200, 180]},
+    inv:{A:[350, 200, 180], B:[300, 235, 110]},
+    ov:{A:[270, 200, 150], B:[430, 200, 150]},
+    ap:{A:[185, 205, 140], B:[515, 205, 140]},
+  };
+  const OUT1 = [[45, 45], [655, 45], [45, 355], [655, 355], [45, 200], [655, 200]];
+  const OUT2 = [[45, 45], [655, 45], [45, 355], [655, 355], [350, 90], [350, 320]];
+  const NEST = {inner:[[265, 265], [335, 265], [300, 305]], ring:[[420, 110], [470, 190], [460, 275], [390, 340], [250, 100]], out:OUT1};
+  const SLOTS = {
+    in:NEST, inv:NEST,
+    ov:{a:[[175, 140], [235, 140], [175, 205], [235, 205], [175, 270], [235, 270]], ab:[[350, 140], [350, 205], [350, 270]],
+        b:[[465, 140], [525, 140], [465, 205], [525, 205], [465, 270], [525, 270]], out:OUT1},
+    ap:{a:[[140, 170], [230, 170], [140, 250], [230, 250], [185, 320]], b:[[470, 170], [560, 170], [470, 250], [560, 250], [515, 320]], out:OUT2},
+  };
+  // where a thing goes (null = no place in this picture)
+  function regionFor(rel, inA, inB){
+    if (rel === 'in') return inA && inB ? 'inner' : inB ? 'ring' : inA ? null : 'out';
+    if (rel === 'inv') return inA && inB ? 'inner' : inA ? 'ring' : inB ? null : 'out';
+    if (rel === 'ov') return inA && inB ? 'ab' : inA ? 'a' : inB ? 'b' : 'out';
+    return inA && inB ? null : inA ? 'a' : inB ? 'b' : 'out';
+  }
+  // label position and size so the word fits inside its circle.
+  // live diagrams keep labels near the top (things sit in the middle); mini pictures put them in the middle.
+  function lab(rel, k, txt, base, mini){
+    const [x, y, r] = G[rel][k], nest = rel === 'in' || rel === 'inv', small = nest && r < 150;
+    const W = mini ? (small ? 200 : nest ? 300 : rel === 'ov' ? 150 : 250) : (small ? 180 : nest ? 230 : rel === 'ov' ? 200 : 210);
+    const fs = Math.min(base, W / (.56 * txt.length));
+    if (!mini){
+      if (small) return {x, y:y - r * .5 + 8, fs};
+      return {x:x + (rel === 'ov' ? (k === 'A' ? -40 : 40) : 0), y:y - r + fs + 14, fs};
+    }
+    if (nest && !small) return {x, y:y - r + fs + 22, fs};
+    if (rel === 'ov') return {x:k === 'A' ? 195 : 505, y:y + fs * .35, fs};
+    return {x, y:y + fs * .35, fs};
+  }
+  const circ = (cls, [x, y, r]) => `<circle class="${cls}" r="1" vector-effect="non-scaling-stroke" style="transform:translate(${x}px,${y}px) scale(${r})"/>`;
+  const labT = (cls, L, txt) => `<text class="${cls}" text-anchor="middle" style="transform:translate(${L.x}px,${L.y}px);font-size:${L.fs.toFixed(1)}px">${txt}</text>`;
+  const BOX = `<rect class="box" x="8" y="8" width="684" height="384" rx="16"/>`;
+  function diagStatic(rel, A, B, {base = 56, dots = [], label = ''} = {}){
+    const g = G[rel];
+    return `<svg class="venn" viewBox="0 0 700 400" role="img" aria-label="${label || `Zwei Kreise: ${A} und ${B}`}">${BOX}` +
+      circ('cb', g.B) + circ('ca', g.A) + labT('la', lab(rel, 'A', A, base, !dots.length), A) + labT('lb', lab(rel, 'B', B, base, !dots.length), B) +
+      dots.map(d => {
+        const [x, y] = SLOTS[rel][d.r][d.k || 0];
+        return `<g class="dot${d.ghost ? ' ghost' : ''}" style="transform:translate(${x}px,${y}px)"><circle class="dt" r="15"/>` +
+          (d.ghost ? `<text class="q" text-anchor="middle" dy=".35em">?</text>` : '') +
+          `<text text-anchor="middle" y="44">${d.who}${d.ghost ? '?' : ''}</text></g>`;
+      }).join('') + `</svg>`;
+  }
+
+  // live diagram with things that move into place
+  function makeDiag(el, base = 30){
+    const D = {t:null, rel:null};
+    D.load = t => {
+      D.t = t; D.rel = null;
+      const n = t.items.length;
+      D.tray = t.items.map((it, k) => [350 - (n - 1) * 41 + k * 82, 446]);
+      el.innerHTML = `<svg class="venn anim" viewBox="0 0 700 490" role="img" aria-label="Zwei Kreise: ${t.A} und ${t.B}">${BOX}` +
+        circ('cb hidden', [350, 200, 40]) + circ('ca hidden', [350, 200, 40]) +
+        `<text class="la hidden" text-anchor="middle" style="transform:translate(350px,200px)"></text><text class="lb hidden" text-anchor="middle" style="transform:translate(350px,200px)"></text>` +
+        `<rect class="tray" x="8" y="408" width="684" height="76" rx="16"/>` +
+        t.items.map((it, k) => `<g class="it" data-k="${k}" style="transform:translate(${D.tray[k][0]}px,${D.tray[k][1]}px)"><title>${it[1]}</title><circle class="bad-ring" r="30"/><g class="sh"><text text-anchor="middle" dy=".35em">${it[0]}</text></g></g>`).join('') +
+        `</svg>`;
+    };
+    D.set = rel => {
+      D.rel = rel;
+      const t = D.t, svg = el.querySelector('svg'), g = G[rel], used = {}, bad = [];
+      ['A', 'B'].forEach(k => {
+        const c = svg.querySelector(k === 'A' ? '.ca' : '.cb');
+        c.classList.remove('hidden'); c.style.transform = `translate(${g[k][0]}px,${g[k][1]}px) scale(${g[k][2]})`;
+        const L = lab(rel, k, t[k], base, false), tx = svg.querySelector(k === 'A' ? '.la' : '.lb');
+        tx.textContent = t[k]; tx.style.fontSize = `${L.fs.toFixed(1)}px`; tx.style.transform = `translate(${L.x}px,${L.y}px)`; tx.classList.remove('hidden');
+      });
+      t.items.forEach((it, k) => {
+        const r = regionFor(rel, it[2], it[3]), gi = svg.querySelector(`.it[data-k="${k}"]`);
+        let p;
+        if (!r){ p = D.tray[k]; bad.push(k); gi.classList.remove('bad'); void gi.getBoundingClientRect(); gi.classList.add('bad'); }
+        else { used[r] = used[r] || 0; p = SLOTS[rel][r][used[r]++]; gi.classList.remove('bad'); }
+        gi.style.transform = `translate(${p[0]}px,${p[1]}px)`;
+      });
+      return bad;
+    };
+    return D;
+  }
+
+  // ---------- workshop ----------
+  // items: [emoji, name, in A?, in B?]
+  const TOPICS = [
+    {A:'Hunde', B:'Tiere', rel:'in', name:'Hunde & Tiere',
+     items:[['🐕', 'Hund', 1, 1], ['🐩', 'Pudel', 1, 1], ['🐈', 'Katze', 0, 1], ['🐄', 'Kuh', 0, 1], ['🐟', 'Fisch', 0, 1], ['🌳', 'Baum', 0, 0], ['🚲', 'Fahrrad', 0, 0]],
+     ok:'Richtig! <b>Alle</b> Hunde sind Tiere. Darum liegt der Kreis „Hunde“ ganz im Kreis „Tiere“. Umgekehrt stimmt es nicht: Katze, Kuh und Fisch sind Tiere, aber keine Hunde.',
+     wrong:{inv:'Dieses Bild heißt: Alle Tiere sind Hunde. Aber Katze, Kuh und Fisch sind Tiere und keine Hunde.',
+            ov:'Dieses Bild heißt: Einige Hunde sind keine Tiere. Schau, links ist der Platz dafür leer. Jeder Hund ist ein Tier.',
+            ap:'Dieses Bild heißt: Kein Hund ist ein Tier. Aber jeder Hund ist ein Tier.'}},
+    {A:'Vögel', B:'fliegen', rel:'ov', name:'Vögel & Fliegen',
+     items:[['🦅', 'Adler', 1, 1], ['🐦', 'Spatz', 1, 1], ['🐧', 'Pinguin', 1, 0], ['🐝', 'Biene', 0, 1], ['🦋', 'Schmetterling', 0, 1], ['🦇', 'Fledermaus', 0, 1], ['🐕', 'Hund', 0, 0]],
+     ok:'Richtig! <b>Einige</b> Vögel können fliegen: Adler und Spatz. <b>Einige</b> Vögel können nicht fliegen: der Pinguin. Und Biene, Schmetterling und Fledermaus fliegen, sind aber keine Vögel. Darum überlappen die Kreise.',
+     wrong:{in:'Dieses Bild heißt: Alle Vögel können fliegen. Aber der Pinguin ist ein Vogel und kann nicht fliegen.',
+            inv:'Dieses Bild heißt: Alles, was fliegen kann, ist ein Vogel. Aber Biene, Schmetterling und Fledermaus sind keine Vögel.',
+            ap:'Dieses Bild heißt: Kein Vogel kann fliegen. Aber Adler und Spatz können fliegen.'}},
+    {A:'Fische', B:'Säugetiere', rel:'ap', name:'Fische & Säugetiere',
+     items:[['🦈', 'Hai', 1, 0], ['🐠', 'Clownfisch', 1, 0], ['🐟', 'Hering', 1, 0], ['🐋', 'Wal', 0, 1], ['🐬', 'Delfin', 0, 1], ['🐄', 'Kuh', 0, 1], ['🐸', 'Frosch', 0, 0]],
+     ok:'Richtig! <b>Kein</b> Fisch ist ein Säugetier. Darum berühren sich die Kreise nicht. Vorsicht: Wal und Delfin leben im Meer, sind aber Säugetiere.',
+     wrong:{in:'Dieses Bild heißt: Alle Fische sind Säugetiere. Aber Hai, Clownfisch und Hering sind keine Säugetiere.',
+            inv:'Dieses Bild heißt: Alle Säugetiere sind Fische. Aber Wal, Delfin und Kuh sind keine Fische.',
+            ov:'Dieses Bild heißt: Einige Fische sind Säugetiere. Aber die Mitte bleibt leer. Kein Tier ist beides. Der Wal sieht nur aus wie ein Fisch.'}},
+    {A:'Obst', B:'rot', rel:'ov', name:'Obst & Rot',
+     items:[['🍎', 'Apfel', 1, 1], ['🍓', 'Erdbeere', 1, 1], ['🍌', 'Banane', 1, 0], ['🍐', 'Birne', 1, 0], ['🚒', 'Feuerwehrauto', 0, 1], ['🌹', 'Rose', 0, 1], ['🥦', 'Brokkoli', 0, 0]],
+     ok:'Richtig! <b>Einige</b> Früchte sind rot: Apfel und Erdbeere. <b>Einige</b> nicht: Banane und Birne. Und Feuerwehrauto und Rose sind rot, aber kein Obst. Darum überlappen die Kreise.',
+     wrong:{in:'Dieses Bild heißt: Alles Obst ist rot. Aber Banane und Birne sind nicht rot.',
+            inv:'Dieses Bild heißt: Alles, was rot ist, ist Obst. Aber das Feuerwehrauto ist rot und kein Obst.',
+            ap:'Dieses Bild heißt: Kein Obst ist rot. Aber Apfel und Erdbeere sind rot.'}},
+    {A:'Vögel', B:'Pinguine', rel:'inv', name:'Vögel & Pinguine',
+     items:[['🐧', 'Pinguin', 1, 1], ['🐧', 'Kaiserpinguin', 1, 1], ['🦅', 'Adler', 1, 0], ['🦆', 'Ente', 1, 0], ['🐦', 'Spatz', 1, 0], ['🐟', 'Fisch', 0, 0]],
+     ok:'Richtig! <b>Alle</b> Pinguine sind Vögel. Darum liegt der Kreis „Pinguine“ ganz im Kreis „Vögel“. Aber nicht alle Vögel sind Pinguine: Adler, Ente und Spatz sind keine.',
+     wrong:{in:'Dieses Bild heißt: Alle Vögel sind Pinguine. Aber Adler, Ente und Spatz sind Vögel und keine Pinguine.',
+            ov:'Dieses Bild heißt: Einige Pinguine sind keine Vögel. Aber jeder Pinguin ist ein Vogel.',
+            ap:'Dieses Bild heißt: Kein Pinguin ist ein Vogel. Aber jeder Pinguin ist ein Vogel.'}},
+  ];
+  const W = {k:0, solved:new Set(), st:{}};
+  const WD = makeDiag($('#w-diag'));
+  function wLoad(k){
+    W.k = k; W.st = {};
+    const t = TOPICS[k];
+    WD.load(t);
+    $('#w-out').className = 'out';
+    $('#w-out').innerHTML = `Wo finden alle Dinge einen Platz? Wähle das Bild, das zu „${t.A}“ und „${t.B}“ passt.`;
+    $('#w-picks').innerHTML = RELS.map(r => `<button type="button" class="pick" data-rel="${r}" aria-label="Bild ${RELS.indexOf(r) + 1}">${diagStatic(r, t.A, t.B, {base:60})}</button>`).join('');
+    wState();
+  }
+  function wState(){
+    const ok = W.solved.has(W.k);
+    $$('#t-chips .chip').forEach((c, i) => { c.classList.toggle('sel', i === W.k); c.classList.toggle('solved', W.solved.has(i)); });
+    $$('#w-picks .pick').forEach(p => { p.className = `pick${W.st[p.dataset.rel] ? ' ' + W.st[p.dataset.rel] : ''}`; });
+    $('#w-show').classList.toggle('nudge', !ok);
+    $('#w-next').className = ok ? 'btn nudge' : 'btn ghost';
+  }
+  function wPick(rel){
+    const t = TOPICS[W.k], bad = WD.set(rel), o = $('#w-out');
+    if (rel === t.rel){
+      W.solved.add(W.k); W.st = {[rel]:'right'};
+      o.className = 'out ok'; o.innerHTML = t.ok;
+    } else {
+      W.st = {...W.st, [rel]:'wrong'};
+      for (const r in W.st) if (W.st[r] === 'right') delete W.st[r];
+      o.className = 'out no';
+      o.innerHTML = `Noch nicht. ${t.wrong[rel]}` + (bad.length ? ' Die rot markierten Dinge finden keinen Platz.' : '');
+    }
+    wState();
+  }
+  TOPICS.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = t.name;
+    b.addEventListener('click', () => wLoad(i));
+    $('#t-chips').appendChild(b);
+  });
+  $('#w-picks').addEventListener('click', e => { const p = e.target.closest('[data-rel]'); if (p) wPick(p.dataset.rel); });
+  $('#w-show').addEventListener('click', () => wPick(TOPICS[W.k].rel));
+  $('#w-next').addEventListener('click', () => wLoad((W.k + 1) % TOPICS.length));
+
+  // ---------- Falle 1: umdrehen ----------
+  const UD = makeDiag($('#u-diag'));
+  const U = {flip:false, used:false};
+  function uDraw(){
+    const bad = UD.set(U.flip ? 'inv' : 'in'), c = $('#u-claim');
+    c.className = `claim ${U.flip ? 'no' : 'ok'}`;
+    c.innerHTML = U.flip ? '<span class="s">„Alle Tiere sind Hunde.“</span><span class="m">✗ stimmt nicht</span>' : '<span class="s">„Alle Hunde sind Tiere.“</span><span class="m">✓ stimmt</span>';
+    $('#u-out').innerHTML = U.flip
+      ? `Dann müsste der Kreis „Tiere“ ganz im Kreis „Hunde“ liegen. Katze, Kuh und Fisch finden dann keinen Platz. Sie sind Tiere, aber keine Hunde. Schon <b>ein</b> Gegenbeispiel reicht, und der Satz stimmt nicht.`
+      : `Der Kreis „Hunde“ liegt ganz im Kreis „Tiere“. Jedes Ding hat einen Platz.` + (U.used ? '' : ' Jetzt dreh den Satz um.');
+    const b = $('#u-flip'); b.textContent = U.flip ? 'Zurückdrehen' : 'Satz umdrehen'; b.classList.toggle('nudge', !U.used);
+    return bad;
+  }
+  UD.load(TOPICS[0]); uDraw();
+  $('#u-flip').addEventListener('click', () => { U.flip = !U.flip; U.used = true; uDraw(); });
+
+  // ---------- Falle 2: nicht alle ----------
+  const KIDS = ['👧', '👦', '🧒', '👧', '👦', '🧒', '👧', '👦'];
+  const likes = KIDS.map(() => true);
+  let kUsed = false;
+  function kDraw(){
+    $('#kids').innerHTML = KIDS.map((e, i) => `<button type="button" class="kid${likes[i] ? '' : ' no'}${!kUsed && i === 0 ? ' nudge' : ''}" data-i="${i}" aria-pressed="${!likes[i]}" aria-label="Kind ${i + 1}: ${likes[i] ? 'mag Eis' : 'mag kein Eis'}"><span>${e}</span><span class="ice">🍦</span><span class="x" aria-hidden="true">✗</span></button>`).join('');
+    const n = likes.filter(Boolean).length, k = 8 - n;
+    const rows = [['Alle Kinder mögen Eis.', n === 8], ['Nicht alle Kinder mögen Eis.', n < 8], ['Kein Kind mag Eis.', n === 0]];
+    $('#k-stm').innerHTML = rows.map(([s, ok]) => `<li class="${ok ? 't' : 'f'}"><span class="mk">${ok ? '✓' : '✗'}</span>${s}</li>`).join('');
+    $('#k-out').innerHTML = n === 8 ? 'Alle mögen Eis. Tipp ein Kind an.'
+      : n === 0 ? 'Kein Kind mag Eis. Auch jetzt stimmt „Nicht alle mögen Eis“. Es stimmt immer, sobald mindestens ein Kind kein Eis mag.'
+      : `${n} von 8 Kindern mögen Eis. ${k === 1 ? 'Schon ein Kind reicht:' : 'Darum:'} „Alle“ stimmt nicht mehr. Aber „Kein Kind“ stimmt auch nicht. Das Gegenteil von „Alle mögen Eis“ ist „<b>Nicht alle</b> mögen Eis“.`;
+  }
+  $('#kids').addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'); if (!b) return;
+    const i = +b.dataset.i; likes[i] = !likes[i]; kUsed = true; kDraw();
+    const nb = $(`#kids [data-i="${i}"]`); if (nb) nb.focus({preventScroll:true});
+  });
+  kDraw();
+
+  // mini diagrams in the rule cards
+  $$('[data-mini]').forEach(el => { const [r, A, B] = el.dataset.mini.split('|'); el.innerHTML = diagStatic(r, A, B); });
+
+  // ---------- trainer ----------
+  // A: pick the picture for a sentence
+  const PIC = [
+    {s:'Alle Rosen sind Blumen.', A:'Rosen', B:'Blumen', w:'alle'},
+    {s:'Alle Äpfel sind Obst.', A:'Äpfel', B:'Obst', w:'alle'},
+    {s:'Alle Pinguine sind Vögel.', A:'Pinguine', B:'Vögel', w:'alle'},
+    {s:'Alle Montage sind Wochentage.', A:'Montage', B:'Wochentage', w:'alle'},
+    {s:'Einige Autos sind rot.', A:'Autos', B:'rot', w:'einige'},
+    {s:'Einige Blumen sind gelb.', A:'Blumen', B:'gelb', w:'einige'},
+    {s:'Einige Hunde sind braun.', A:'Hunde', B:'braun', w:'einige'},
+    {s:'Kein Hund ist eine Katze.', A:'Hunde', B:'Katzen', w:'kein'},
+    {s:'Kein Fisch hat ein Fell.', A:'Fische', B:'mit Fell', w:'kein'},
+    {s:'Kein Kreis hat Ecken.', A:'Kreise', B:'mit Ecken', w:'kein'},
+  ];
+  // B: what follows? 0 Ja, 1 Nein, 2 Kann man nicht wissen
+  const CONC = [
+    {p:'Alle Hunde sind Tiere. Bello ist ein Hund.', q:'Ist Bello ein Tier?', a:0, rel:'in', A:'Hunde', B:'Tiere', who:'Bello', at:['inner'],
+     why:'Bello ist im Kreis „Hunde“. Der liegt ganz im Kreis „Tiere“. Also ist Bello ein Tier.'},
+    {p:'Alle Hunde sind Tiere. Minka ist ein Tier.', q:'Ist Minka ein Hund?', a:2, rel:'in', A:'Hunde', B:'Tiere', who:'Minka', at:['inner', 'ring'],
+     why:'Minka ist irgendwo im Kreis „Tiere“. Das kann im Kreis „Hunde“ sein oder daneben. Das kann man nicht wissen.'},
+    {p:'Kein Fisch ist ein Säugetier. Nemo ist ein Fisch.', q:'Ist Nemo ein Säugetier?', a:1, rel:'ap', A:'Fische', B:'Säugetiere', who:'Nemo', at:['a'],
+     why:'Nemo ist im Kreis „Fische“. Der berührt den Kreis „Säugetiere“ nicht. Also ist Nemo kein Säugetier.'},
+    {p:'Einige Vögel können nicht fliegen. Pieps ist ein Vogel.', q:'Kann Pieps fliegen?', a:2, rel:'ov', A:'Vögel', B:'fliegen', who:'Pieps', at:['a', 'ab'],
+     why:'Pieps ist im Kreis „Vögel“. Das kann in der Mitte sein oder daneben. Das kann man nicht wissen.'},
+    {p:'Alle Kinder der Klasse 4b waren im Zoo. Tim war nicht im Zoo.', q:'Ist Tim in der Klasse 4b?', a:1, rel:'in', A:'4b', B:'im Zoo', who:'Tim', at:['out'],
+     why:'Tim ist außerhalb vom Kreis „im Zoo“. Der Kreis „4b“ liegt ganz darin. Also kann Tim nicht in der 4b sein.'},
+    {p:'Alle Rosen sind Blumen. Im Garten blüht eine Blume.', q:'Ist es eine Rose?', a:2, rel:'in', A:'Rosen', B:'Blumen', who:'Blume', at:['inner', 'ring'],
+     why:'Die Blume ist irgendwo im Kreis „Blumen“. Das kann im Kreis „Rosen“ sein oder daneben. Das kann man nicht wissen.'},
+    {p:'Kein Kreis hat Ecken. Diese Figur hat Ecken.', q:'Ist die Figur ein Kreis?', a:1, rel:'ap', A:'Kreise', B:'mit Ecken', who:'Figur', at:['b'],
+     why:'Die Figur ist im Kreis „mit Ecken“. Der berührt den Kreis „Kreise“ nicht. Also ist sie kein Kreis.'},
+    {p:'Alle Pinguine sind Vögel. Pingu ist ein Pinguin.', q:'Ist Pingu ein Vogel?', a:0, rel:'in', A:'Pinguine', B:'Vögel', who:'Pingu', at:['inner'],
+     why:'Pingu ist im Kreis „Pinguine“. Der liegt ganz im Kreis „Vögel“. Also ist Pingu ein Vogel.'},
+  ];
+  // C: the sentence is false. What is certain then?
+  const OPP = [
+    {s:'Alle Kinder mögen Eis.', ok:'Nicht alle Kinder mögen Eis.', no:['Kein Kind mag Eis.', 'Einige Kinder mögen Eis.']},
+    {s:'Alle Hunde bellen.', ok:'Nicht alle Hunde bellen.', no:['Kein Hund bellt.', 'Einige Hunde bellen.']},
+    {s:'Alle Äpfel im Korb sind rot.', ok:'Nicht alle Äpfel im Korb sind rot.', no:['Kein Apfel im Korb ist rot.', 'Einige Äpfel im Korb sind rot.']},
+    {s:'Alle Kinder haben ihre Hausaufgaben gemacht.', ok:'Nicht alle Kinder haben ihre Hausaufgaben gemacht.', no:['Kein Kind hat seine Hausaufgaben gemacht.', 'Einige Kinder haben ihre Hausaufgaben gemacht.']},
+    {s:'Kein Kind war krank.', ok:'Mindestens ein Kind war krank.', no:['Alle Kinder waren krank.', 'Kein Kind war gesund.'], none:true},
+  ];
+  // D: find the counterexample
+  const CEX = [
+    {s:'Alle Vögel können fliegen.', ok:['🐧', 'Pinguin'], no:[['🦅', 'Adler'], ['🦇', 'Fledermaus'], ['🐦', 'Spatz']],
+     hint:'Such ein Tier, das ein Vogel ist, aber nicht fliegen kann.', why:'Der Pinguin ist ein Vogel und kann nicht fliegen. Die Fledermaus hilft nicht: Sie ist kein Vogel.'},
+    {s:'Alle Tiere im Meer sind Fische.', ok:['🐬', 'Delfin'], no:[['🦈', 'Hai'], ['🐠', 'Clownfisch'], ['🐄', 'Kuh']],
+     hint:'Such ein Tier, das im Meer lebt, aber kein Fisch ist.', why:'Der Delfin lebt im Meer und ist ein Säugetier, kein Fisch. Die Kuh hilft nicht: Sie lebt nicht im Meer.'},
+    {s:'Alle Tiere mit Flügeln sind Vögel.', ok:['🦇', 'Fledermaus'], no:[['🦅', 'Adler'], ['🦆', 'Ente'], ['🐟', 'Fisch']],
+     hint:'Such ein Tier, das Flügel hat, aber kein Vogel ist.', why:'Die Fledermaus hat Flügel und ist ein Säugetier, kein Vogel.'},
+    {s:'Alle Säugetiere leben an Land.', ok:['🐋', 'Wal'], no:[['🐕', 'Hund'], ['🐎', 'Pferd'], ['🦈', 'Hai']],
+     hint:'Such ein Säugetier, das nicht an Land lebt.', why:'Der Wal ist ein Säugetier und lebt im Meer. Der Hai hilft nicht: Er ist ein Fisch.'},
+    {s:'Alle Monate haben mindestens 30 Tage.', ok:['📅', 'Februar'], no:[['📅', 'März'], ['📅', 'April'], ['📅', 'Dezember']],
+     hint:'Welcher Monat ist der kürzeste?', why:'Der Februar hat nur 28 Tage, im Schaltjahr 29.'},
+    {s:'Alle Zahlen, die auf 0 enden, kann man ohne Rest durch 100 teilen.', ok:['', '30'], no:[['', '100'], ['', '500'], ['', '7']],
+     hint:'Such eine Zahl, die auf 0 endet, aber nicht glatt durch 100 geht.', why:'30 endet auf 0, aber 30 : 100 geht nicht ohne Rest. Die 7 hilft nicht: Sie endet gar nicht auf 0.'},
+  ];
+  const PICDESC = {
+    in:(A, B) => `In diesem Bild liegt der Kreis „${A}“ ganz im Kreis „${B}“.`,
+    inv:(A, B) => `In diesem Bild liegt der Kreis „${B}“ ganz im Kreis „${A}“.`,
+    ov:() => 'In diesem Bild überlappen die Kreise. Das passt zu „einige“.',
+    ap:() => 'In diesem Bild berühren sich die Kreise nicht. Das passt zu „kein“.',
+  };
+  const WREL = {alle:'in', einige:'ov', kein:'ap'};
+  const PICWHY = {
+    alle:x => `„Alle“: Der Kreis „${x.A}“ liegt ganz im Kreis „${x.B}“. Andersherum wäre falsch.`,
+    einige:() => '„Einige“: Die Kreise überlappen. In der Mitte ist, was beides ist. Daneben ist, was nur eins davon ist.',
+    kein:() => '„Kein“: Die Kreise berühren sich nicht. Nichts ist beides.',
+  };
+
+  const ROUND = 10;
+  const R = {tasks:[], i:0};
+  const cur = () => R.tasks[R.i];
+  const base = () => ({done:false, firstOk:true, show:false, msg:'', cls:'', st:{}});
+  function mkA(x){
+    const opts = shuffle(RELS).map(r => ({rel:r, ok:r === WREL[x.w], h:diagStatic(r, x.A, x.B, {base:60, label:`Bild: ${PICDESC[r](x.A, x.B)}`})}));
+    return {...base(), type:'A', x, opts};
+  }
+  function mkB(x){ return {...base(), type:'B', x, opts:['Ja', 'Nein', 'Kann man nicht wissen'].map((h, k) => ({h, ok:k === x.a}))}; }
+  function mkC(x){ return {...base(), type:'C', x, opts:shuffle([{h:x.ok, ok:true}, ...x.no.map(h => ({h, ok:false}))])}; }
+  function mkD(x){ return {...base(), type:'D', x, opts:shuffle([{e:x.ok, ok:true}, ...x.no.map(e => ({e, ok:false}))]).map(o => ({...o, h:`${o.e[0] ? `<span class="em" aria-hidden="true">${o.e[0]}</span>` : ''}${o.e[1]}`}))}; }
+  function newRound(){
+    const pics = ['alle', 'einige', 'kein'].map(w => pick(PIC.filter(x => x.w === w)));
+    const conc = shuffle(CONC);
+    const c3 = [conc[0], conc[1], conc.slice(2).find(x => x.a !== conc[0].a && x.a !== conc[1].a) || conc[2]];
+    const opp = shuffle(OPP), cex = shuffle(CEX), p = shuffle(pics);
+    R.tasks = [mkA(p[0]), mkB(c3[0]), mkD(cex[0]), mkC(opp[0]), mkA(p[1]), mkB(c3[1]), mkD(cex[1]), mkA(p[2]), mkC(opp[1]), mkB(c3[2])];
+    R.i = 0; render();
+  }
+  function rightWhy(t){
+    if (t.type === 'A') return PICWHY[t.x.w](t.x);
+    if (t.type === 'B') return t.x.why;
+    if (t.type === 'C') return t.x.none
+      ? 'Wenn „Kein Kind war krank“ nicht stimmt, war mindestens ein Kind krank. Ob es eins war oder alle, weiß man nicht.'
+      : 'Ein einziges Gegenbeispiel reicht schon, damit „alle“ nicht stimmt. Ob es eins ist oder viele, weiß man nicht. Sicher ist nur: nicht alle.';
+    return `${t.x.why} Ein Gegenbeispiel reicht.`;
+  }
+  function render(){
+    const t = cur();
+    let h = '';
+    if (t.type === 'A'){
+      h += `<p class="task">Welches Bild passt zu diesem Satz?</p><p class="sent">${t.x.s}</p>`;
+    } else if (t.type === 'B'){
+      h += `<p class="sent">${t.x.p}</p><p class="task">${t.x.q}</p>`;
+      if (t.show || t.done) h += `<div class="qvenn">${diagStatic(t.x.rel, t.x.A, t.x.B, {base:44, dots:t.x.at.map((r, k) => ({r, k:0, who:t.x.who, ghost:t.x.at.length > 1}))})}</div>`;
+    } else if (t.type === 'C'){
+      h += `<p class="task">Dieser Satz stimmt <b>nicht</b>:</p><p class="sent">„${t.x.s}“</p><p class="task">Was stimmt dann ganz sicher?</p>`;
+    } else {
+      h += `<p class="task">Tom sagt:</p><p class="sent">„${t.x.s}“</p><p class="task">Was zeigt, dass das nicht stimmt?</p>`;
+    }
+    const cls = t.type === 'A' ? 'ops pics' : t.type === 'D' ? 'ops' : 'ops col';
+    h += `<div class="${cls}">${t.opts.map((o, k) => `<button type="button" class="op${t.st[k] ? ' ' + t.st[k] : ''}" data-o="${k}"${t.done || t.st[k] === 'wrong' ? ' disabled' : ''}>${o.h}</button>`).join('')}</div>`;
+    if (t.type === 'A' && (t.show || t.done)) h += `<div class="qvenn">${diagStatic(WREL[t.x.w], t.x.A, t.x.B, {base:44})}</div>`;
+    h += `<p class="say ${t.cls}" id="qsay" aria-live="polite">${t.msg}</p>`;
+    h += `<div class="controls">${t.done ? `<button class="btn" id="qnext" type="button">${R.i + 1 < ROUND ? 'Nächste Aufgabe' : 'Fertig'}</button>` : `<button class="btn ghost" id="qhint" type="button">Zeig's mir</button>`}</div>`;
+    $('#qbody').innerHTML = h;
+    wire(t); top();
+  }
+  function top(){
+    $('#qpos').textContent = `Aufgabe ${Math.min(R.i + 1, ROUND)} von ${ROUND}`;
+    $('#qscore').textContent = `Sofort richtig: ${R.tasks.filter(x => x.done && x.firstOk).length}`;
+    $('#qbar').style.width = `${(R.i + (cur().done ? 1 : 0)) / ROUND * 100}%`;
+  }
+  function wrongMsg(t, o){
+    if (t.type === 'A') return `Noch nicht. ${PICDESC[o.rel](t.x.A, t.x.B)} Passt das zum Satz?`;
+    if (t.type === 'B'){ t.show = true; return `Noch nicht. Schau ins Bild: Wo kann ${t.x.who === 'Blume' || t.x.who === 'Figur' ? 'sie' : t.x.who} überall sein?`; }
+    if (t.type === 'C') return o.h.startsWith('Einige') ? `Noch nicht. Das kann sein, ist aber nicht sicher. Vielleicht mag es auch keins.`
+      : `Noch nicht. Das wäre zu viel. Damit „${t.x.s.replace(/\.$/, '')}“ nicht stimmt, reicht schon ein Gegenbeispiel.`;
+    return `Noch nicht. ${t.x.hint}`;
+  }
+  function wire(t){
+    $$('#qbody [data-o]').forEach(b => b.addEventListener('click', () => {
+      if (t.done) return;
+      const k = +b.dataset.o, o = t.opts[k];
+      if (!o.ok){ t.firstOk = false; t.st[k] = 'wrong'; t.cls = 'no'; t.msg = wrongMsg(t, o); render(); return; }
+      chime(); t.st[k] = 'right'; t.done = true; t.cls = 'ok'; t.msg = `Richtig! ${rightWhy(t)}`;
+      render(); const nx = $('#qnext'); if (nx) nx.focus({preventScroll:true});
+    }));
+    const hint = $('#qhint');
+    if (hint) hint.addEventListener('click', () => {
+      t.show = true; t.firstOk = false; t.cls = '';
+      t.msg = t.type === 'A' ? 'So liegen die Kreise. Welches Bild oben sieht genauso aus?'
+        : t.type === 'B' ? `Hier ist ${t.x.at.length > 1 ? 'jeder Platz, an dem' : 'der Platz, an dem'} „${t.x.who}“ sein kann.`
+        : t.type === 'C' ? 'Denk an die Kinder-Reihe oben: Ein Kind ohne Eis reicht, damit „alle“ nicht mehr stimmt.'
+        : t.x.hint;
+      render();
+    });
+    const nx = $('#qnext');
+    if (nx) nx.addEventListener('click', () => { R.i++; R.i < ROUND ? render() : finish(); });
+  }
+  function finish(){
+    const ok = R.tasks.filter(x => x.firstOk).length;
+    $('#qbody').innerHTML = `<p class="done">Geschafft! ${ok} von ${ROUND} Aufgaben waren sofort richtig.</p>
+      <div class="controls"><button class="btn" id="again" type="button">Neue Runde</button></div>`;
+    $('#qpos').textContent = `${ROUND} von ${ROUND}`; $('#qbar').style.width = '100%';
+    $('#again').addEventListener('click', newRound);
+  }
+
+  wLoad(0); newRound();
+})();
+</script>
+</body>
+</html>

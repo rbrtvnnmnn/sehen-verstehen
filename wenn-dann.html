@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wenn … dann</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Layout: same Karopapier world. Kreis im Kreis (situations land in their place, the impossible one has none), sentence workshop "vorwärts / rückwärts" for everyday sentences, rule cards with mini diagrams, 10-task round. */
+:root{
+  --paper:#fbfcff; --grid:#e3e9f5; --ink:#1a2342; --ink-soft:#56607c;
+  --pen:#2447c9; --pen-ink:#ffffff; --card:#ffffff; --line:#cdd6ea;
+  --a:#16796d; --b:#8a3fc7; --hl:#1f9a55; --ok:#1f8a4c; --no:#c2410c; --maybe:#a15c00;
+  --display:"Bricolage Grotesque","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#17241e; --grid:#20322a; --ink:#eef4ef; --ink-soft:#a7b8ae;
+    --pen:#9db8ff; --pen-ink:#0f1830; --card:#1e2f27; --line:#33493e;
+    --a:#5fd8c8; --b:#d0a2ff; --hl:#5fd08d; --ok:#5fd08d; --no:#ff9a62; --maybe:#ffc46b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#17241e; --grid:#20322a; --ink:#eef4ef; --ink-soft:#a7b8ae;
+  --pen:#9db8ff; --pen-ink:#0f1830; --card:#1e2f27; --line:#33493e;
+  --a:#5fd8c8; --b:#d0a2ff; --hl:#5fd08d; --ok:#5fd08d; --no:#ff9a62; --maybe:#ffc46b; color-scheme:dark;
+}
+body{
+  margin:0; background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px;
+  color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
+}
+[hidden]{display:none!important}
+.wrap{
+  max-width:980px; margin:0 auto; display:grid; gap:44px;
+  padding-block:28px 72px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--display); text-wrap:balance; margin:0; line-height:1.08}
+h1{font-size:clamp(38px,7vw,58px); font-weight:800; letter-spacing:-.02em}
+h2{font-size:clamp(24px,4vw,32px); font-weight:750}
+h3{font-size:clamp(21px,3.4vw,26px); font-weight:750}
+p{margin:0}
+a{color:var(--pen)}
+.lede{font-size:19px; color:var(--ink-soft); max-width:54ch; margin-top:10px}
+.eyebrow{font:700 13px/1 var(--body); letter-spacing:.09em; text-transform:uppercase; color:var(--pen)}
+.sec-head{display:grid; gap:10px; max-width:62ch}
+.hint-line{color:var(--ink-soft); font-size:15px}
+.card{
+  background:var(--card); border:1.5px solid var(--line); border-radius:22px;
+  box-shadow:5px 5px 0 var(--line); padding:clamp(18px,3.5vw,32px); min-width:0;
+  display:grid; gap:18px;
+}
+.out{font-size:19px; max-width:62ch; min-height:1.6em}
+.out b{font-family:var(--display)}
+.c-a{color:var(--a)} .c-b{color:var(--b)}
+.v-yes{color:var(--ok)} .v-maybe{color:var(--maybe)} .v-no{color:var(--no)}
+
+/* diagram */
+.venn{display:block; width:100%; height:auto; overflow:visible; user-select:none; -webkit-user-select:none}
+.big{max-width:640px}
+.reg{fill:transparent; transition:fill .35s}
+.reg.hl{fill:color-mix(in srgb,var(--hl) 30%,transparent)}
+.box{fill:none; stroke:var(--ink-soft); stroke-width:2}
+.ca,.cb{fill:none; stroke-width:4}
+.ca{stroke:var(--a)} .cb{stroke:var(--b)}
+.la,.lb{font-family:var(--display); font-weight:800}
+.la{fill:var(--a)} .lb{fill:var(--b)}
+.ic{font-size:40px; animation:drop .5s both}
+@keyframes drop{from{transform:translateY(-30px); opacity:0}}
+.ic{transform-box:fill-box; transform-origin:center}
+
+/* situations */
+.sits{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px}
+.sit{
+  display:flex; gap:10px; align-items:center; text-align:left;
+  font:600 16px/1.3 var(--body); color:var(--ink); background:var(--paper);
+  border:2px solid var(--line); border-radius:14px; padding:10px 12px; cursor:pointer;
+}
+.sit .e{font-size:28px; line-height:1; flex:none}
+.sit:hover{border-color:var(--pen)}
+.sit.placed{border-color:var(--ok); background:color-mix(in srgb,var(--ok) 10%,var(--paper)); cursor:default}
+.sit.never{border-color:var(--no); background:color-mix(in srgb,var(--no) 10%,var(--paper)); cursor:default}
+.sit.never .t{text-decoration:line-through; text-decoration-color:var(--no)}
+.sit.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+.chips{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.chips .lbl{font-size:14px; color:var(--ink-soft)}
+.chip{
+  font:600 15px/1 var(--display); color:var(--ink); background:var(--paper);
+  border:1.5px solid var(--line); border-radius:999px; padding:7px 12px; cursor:pointer;
+}
+.chip:hover,.chip.sel{border-color:var(--pen); color:var(--pen)}
+.sentence{font:750 clamp(22px,3.8vw,30px)/1.3 var(--display); max-width:30ch}
+.note{font-size:16px; color:var(--ink-soft); max-width:62ch}
+.asks{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.ask{
+  font:600 16px/1.35 var(--body); text-align:left; color:var(--ink); background:var(--paper);
+  border:2px solid var(--line); border-radius:14px; padding:10px 12px; cursor:pointer;
+}
+.ask .dir{display:block; font:700 12px/1 var(--body); letter-spacing:.07em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px}
+.ask:hover,.ask.sel{border-color:var(--pen)}
+.ask.sel{background:color-mix(in srgb,var(--pen) 10%,var(--paper))}
+
+/* rules */
+.rules{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px}
+.rule{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:18px; display:grid; gap:10px; align-content:start; min-width:0}
+.rule .kind{font:700 13px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft)}
+.rule .verdict{font:800 22px/1.2 var(--display)}
+.rule p{font-size:16px}
+.rule b{font-family:var(--display)}
+.rule .venn{max-width:230px}
+
+/* trainer */
+.qtop{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font:700 15px/1 var(--display); color:var(--ink-soft)}
+.bar-p{height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:8px}
+.bar-p i{display:block; height:100%; width:0; background:var(--pen); border-radius:99px; transition:width .3s}
+.task{font-size:clamp(20px,3vw,24px); line-height:1.45; max-width:46ch; font-weight:700}
+.regel{
+  font:700 clamp(19px,3vw,23px)/1.35 var(--display); max-width:40ch;
+  border-left:5px solid var(--b); padding:4px 0 4px 14px;
+}
+.regel span{display:block; font:700 12px/1 var(--body); letter-spacing:.07em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px}
+.fact{font-size:clamp(19px,2.8vw,22px); max-width:52ch}
+.fact b{font-family:var(--display)}
+.qvenn{max-width:520px}
+.ops{display:grid; grid-template-columns:minmax(0,1fr); gap:10px; max-width:560px}
+.ops.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.op{
+  font:750 clamp(17px,2.6vw,21px)/1.25 var(--display); text-align:left;
+  padding:12px 14px; border-radius:14px; border:2px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer;
+}
+.ops.three .op{text-align:center}
+.op:hover{border-color:var(--pen)}
+.op.right{border-color:var(--ok); background:color-mix(in srgb,var(--ok) 14%,var(--card)); color:var(--ok)}
+.op.wrong{border-color:var(--no); color:var(--no); opacity:.7}
+.op:disabled{cursor:default}
+.say{font-size:19px; min-height:1.6em; max-width:62ch}
+.say b{font-family:var(--display)}
+.say.ok{color:var(--ok)} .say.no{color:var(--no)}
+.done{font:750 clamp(26px,5vw,38px)/1.15 var(--display)}
+.stage{display:grid; gap:16px}
+.controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+/* Pulsing ring on the button that reveals the next step. */
+.nudge:not(:disabled){animation:nudge 1.8s ease-out infinite}
+@keyframes nudge{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pen) 55%,transparent)}70%,100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--pen) 0%,transparent)}}
+.btn{
+  font:700 19px/1 var(--display); border-radius:14px; padding:14px 22px; cursor:pointer;
+  border:2px solid var(--pen); background:var(--pen); color:var(--pen-ink);
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45; cursor:default; filter:none}
+.btn.ghost{background:transparent; color:var(--pen)}
+.btn:focus-visible,.chip:focus-visible,.op:focus-visible,.sit:focus-visible,.ask:focus-visible{outline:3px solid var(--pen); outline-offset:2px}
+
+footer{color:var(--ink-soft); font-size:15px; display:flex; flex-wrap:wrap; gap:6px 18px}
+
+@media (max-width:760px){
+  .rules{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .btn{font-size:17px; padding:12px 18px}
+  .asks{grid-template-columns:minmax(0,1fr)}
+  .ops.three{grid-template-columns:minmax(0,1fr)}
+  .ops.three .op{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important; animation:none!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Logik</div>
+    <h1>Wenn … dann</h1>
+    <p class="lede">„Wenn es regnet, ist die Straße nass.“ Klingt einfach. Aber gilt das auch rückwärts? Mit einem Kreis im Kreis kann man es sehen.</p>
+  </header>
+
+  <section class="card" aria-labelledby="v-title">
+    <div class="sec-head">
+      <div class="eyebrow">Kreis im Kreis</div>
+      <h2 id="v-title">Wenn es regnet, ist die Straße nass.</h2>
+      <p>Der kleine Kreis ist <b class="c-a">es regnet</b>. Er liegt ganz im großen Kreis <b class="c-b">Straße nass</b>. Denn immer, wenn es regnet, ist die Straße nass.</p>
+      <p class="hint-line">Tipp auf eine Situation. Wo landet sie im Bild?</p>
+    </div>
+    <div class="big" id="v"></div>
+    <div class="sits" id="sits"></div>
+    <p class="out" id="v-out" aria-live="polite"></p>
+    <div class="controls">
+      <button class="btn nudge" type="button" id="v-show">Zeig's mir</button>
+      <button class="btn ghost" type="button" id="v-reset">Von vorn</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-title">
+    <div class="sec-head">
+      <div class="eyebrow">Genau lesen</div>
+      <h2 id="s-title">Was verspricht der Satz?</h2>
+      <p>Wenn … dann steckt in vielen Sätzen, manchmal sogar ohne das Wort „wenn“. Wähl einen Satz und frag vorwärts und rückwärts.</p>
+    </div>
+    <div class="chips" id="s-chips"><span class="lbl">Satz:</span></div>
+    <p class="sentence" id="s-sent"></p>
+    <p class="note" id="s-note"></p>
+    <div class="big" id="s-venn"></div>
+    <div class="asks" id="s-asks"></div>
+    <p class="out" id="s-out" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="rule-title">
+    <div class="sec-head">
+      <div class="eyebrow">Merke</div>
+      <h2 id="rule-title">Vorwärts ja, rückwärts nein</h2>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <span class="kind">Vorwärts</span>
+        <span class="verdict v-yes">Wenn A, dann sicher B.</span>
+        <div data-mini="in"></div>
+        <p>Es regnet, also ist die Straße <b>sicher</b> nass. Alles im kleinen Kreis liegt auch im großen.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Falle: Rückwärts</span>
+        <span class="verdict v-maybe">Aus B folgt nicht A.</span>
+        <div data-mini="in,ring"></div>
+        <p>Die Straße ist nass. Hat es geregnet? <b>Kann sein.</b> Vielleicht war es der Rasensprenger. Im großen Kreis ist mehr Platz als im kleinen.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Rückwärts mit nicht</span>
+        <span class="verdict v-no">Nicht B, dann sicher nicht A.</span>
+        <div data-mini="out"></div>
+        <p>Die Straße ist trocken. Dann hat es <b>sicher nicht</b> geregnet. Wer außerhalb vom großen Kreis ist, kann nicht im kleinen sein.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Andere Wörter, gleiche Regel</span>
+        <span class="verdict">Alle Hunde sind Tiere.</span>
+        <div data-mini="dog"></div>
+        <p>Das heißt: <b>Wenn</b> etwas ein Hund ist, <b>dann</b> ist es ein Tier. Auch „Wer …, der …“ ist ein Wenn-dann: Wer zu spät kommt, verpasst den Anfang.</p>
+        <p>Im Alltag meint man oft <b>nur wenn</b>: „Wenn du aufräumst, darfst du raus.“ Genau gelesen sagt der Satz aber nur, was passiert, wenn du aufräumst.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="q-title">
+    <div class="eyebrow">Jetzt du</div>
+    <h2 id="q-title">10 Aufgaben</h2>
+    <div>
+      <div class="qtop"><span id="qpos"></span><span id="qscore"></span></div>
+      <div class="bar-p"><i id="qbar"></i></div>
+    </div>
+    <div id="qbody" class="stage"></div>
+  </section>
+
+  <footer>
+    <a href="index.html">← Alle Übungen</a>
+    <span>Auch hier:</span>
+    <a href="alle-einige-keine.html">Alle, einige, keine</a>
+    <a href="logikraetsel.html">Weiter: Logikrätsel</a>
+  </footer>
+</main>
+
+<script>
+// Klang bei richtiger Antwort: zwei helle Töne, direkt im Browser erzeugt (keine Datei, keine Verbindung nach außen).
+let chimeCtx = null;
+function chime(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    chimeCtx = chimeCtx || new AC();
+    const c = chimeCtx; if (c.state === 'suspended') c.resume();
+    const t0 = c.currentTime + .01, out = c.createGain(); out.gain.value = .22; out.connect(c.destination);
+    [[880, 0], [1318.5, .11]].forEach(([f, d]) => [1, 2].forEach((h, k) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f * h;
+      g.gain.setValueAtTime(0, t0 + d);
+      g.gain.linearRampToValueAtTime(k ? .25 : 1, t0 + d + .01);
+      g.gain.exponentialRampToValueAtTime(.001, t0 + d + (k ? .25 : .6));
+      o.connect(g); g.connect(out); o.start(t0 + d); o.stop(t0 + d + .65);
+    }));
+  } catch (e) {}
+}
+</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ---------- diagram: box 8..692 × 8..392, big circle (B) at 350/205 r 175, small circle (A) at 310/245 r 110 ----------
+  const IN = 'M310 135A110 110 0 1 1 310 355A110 110 0 1 1 310 135Z';
+  const OUTER = 'M350 30A175 175 0 1 1 350 380A175 175 0 1 1 350 30Z';
+  const REG = {
+    in:IN,
+    ring:OUTER + IN,
+    out:'M24 8H676A16 16 0 0 1 692 24V376A16 16 0 0 1 676 392H24A16 16 0 0 1 8 376V24A16 16 0 0 1 24 8Z' + OUTER,
+  };
+  const SLOTS = {
+    in:[[270, 292], [350, 292], [310, 330]],
+    ring:[[480, 190], [455, 300], [470, 132]],
+    out:[[70, 70], [630, 70], [70, 330], [630, 330]],
+  };
+  function venn({A, B, hl = [], items = '', lbl = 28, label = ''}){
+    return `<svg class="venn" viewBox="0 0 700 400" role="img" aria-label="${label || `Kleiner Kreis „${A}“ im großen Kreis „${B}“`}">` +
+      ['out', 'ring', 'in'].map(k => `<path class="reg${hl.includes(k) ? ' hl' : ''}" data-r="${k}" d="${REG[k]}" fill-rule="evenodd"/>`).join('') +
+      `<rect class="box" x="8" y="8" width="684" height="384" rx="16"/>` +
+      `<circle class="cb" cx="350" cy="205" r="175"/><circle class="ca" cx="310" cy="245" r="110"/>` +
+      `<text class="lb" x="350" y="${85 + lbl * .5}" text-anchor="middle" style="font-size:${lbl}px">${B}</text>` +
+      `<text class="la" x="310" y="${205 + lbl * .35}" text-anchor="middle" style="font-size:${lbl}px">${A}</text>` +
+      items + `</svg>`;
+  }
+  const icon = (e, [x, y]) => `<text class="ic" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
+
+  // ---------- card 1: situations ----------
+  const SIT = [
+    {e:'🌧️', t:'Es regnet. Die Straße wird nass.', r:'in'},
+    {e:'💦', t:'Kein Regen, aber der Rasensprenger läuft.', r:'ring'},
+    {e:'☀️', t:'Kein Regen. Die Straße ist trocken.', r:'out'},
+    {e:'❓', t:'Es regnet, aber die Straße bleibt trocken.', r:'none'},
+    {e:'🧹', t:'Kein Regen, aber der Putzwagen fährt vorbei.', r:'ring'},
+    {e:'⛈️', t:'Es gießt in Strömen. Überall Pfützen.', r:'in'},
+  ];
+  const WHY = {
+    in:'Es regnet, also kommt sie in den kleinen Kreis. Der liegt ganz im großen Kreis: Die Straße ist nass.',
+    ring:'Die Straße ist nass, aber es regnet nicht. Also in den großen Kreis, aber nicht in den kleinen. Das ist erlaubt! Die Regel sagt nichts darüber, was ohne Regen passiert.',
+    out:'Kein Regen, trockene Straße. Also nach draußen, in keinen Kreis.',
+    none:'<b>Das geht nicht!</b> Sie müsste in den kleinen Kreis „es regnet“, aber außerhalb vom großen Kreis „Straße nass“. So einen Platz gibt es im Bild nicht. Genau dieser Fall würde die Regel brechen.',
+  };
+  const V = {done:new Set(), slot:{}};
+  function vDraw(){
+    let items = '';
+    V.done.forEach(i => { if (V.slot[i]) items += icon(SIT[i].e, V.slot[i]); });
+    $('#v').innerHTML = venn({A:'es regnet', B:'Straße nass', items});
+    $$('#sits .sit').forEach(b => {
+      const i = +b.dataset.i, d = V.done.has(i);
+      b.classList.toggle('placed', d && SIT[i].r !== 'none');
+      b.classList.toggle('never', d && SIT[i].r === 'none');
+      b.setAttribute('aria-pressed', d);
+    });
+    const all = V.done.size === SIT.length, sb = $('#v-show');
+    sb.disabled = all; sb.classList.toggle('nudge', !all);
+  }
+  function vPlace(i){
+    const sb = $(`#sits .sit[data-i="${i}"]`);
+    if (V.done.has(i)) return;
+    const s = SIT[i];
+    V.done.add(i);
+    if (s.r !== 'none'){
+      const used = Object.values(V.slot).map(String);
+      V.slot[i] = SLOTS[s.r].find(p => !used.includes(String(p)));
+    }
+    vDraw();
+    if (s.r === 'none' && sb){ const nb = $(`#sits .sit[data-i="${i}"]`); nb.classList.remove('shake'); void nb.offsetWidth; nb.classList.add('shake'); }
+    $('#v-out').innerHTML = `${s.e} ${WHY[s.r]}` + (V.done.size === SIT.length ? ' <b>Fertig.</b> Es gibt nur drei Plätze, nicht vier.' : '');
+  }
+  function vReset(){
+    V.done = new Set(); V.slot = {};
+    $('#sits').innerHTML = SIT.map((s, i) => `<button type="button" class="sit" data-i="${i}" aria-pressed="false"><span class="e" aria-hidden="true">${s.e}</span><span class="t">${s.t}</span></button>`).join('');
+    $('#v-out').innerHTML = 'Tipp auf eine Situation oder auf „Zeig\'s mir“.';
+    vDraw();
+  }
+  $('#sits').addEventListener('click', e => { const b = e.target.closest('.sit'); if (b) vPlace(+b.dataset.i); });
+  $('#v-show').addEventListener('click', () => { const i = SIT.findIndex((s, k) => !V.done.has(k)); if (i >= 0) vPlace(i); });
+  $('#v-reset').addEventListener('click', vReset);
+
+  // ---------- rules (sentences) ----------
+  // kinds: ay = A stimmt, an = A stimmt nicht, by = B stimmt, bn = B stimmt nicht
+  const RULES = [
+    {key:'Regen', s:'Wenn es regnet, ist die Straße nass.', A:'es regnet', B:'Straße nass',
+      f:{ay:['Es regnet.', 'Ist die Straße nass?'], an:['Es regnet nicht.', 'Ist die Straße nass?'], by:['Die Straße ist nass.', 'Hat es geregnet?'], bn:['Die Straße ist trocken.', 'Hat es geregnet?']},
+      ex:{an:'Vielleicht läuft ein Rasensprenger.', by:'Vielleicht war es der Rasensprenger.'},
+      brk:['Es regnet, und die Straße ist nass.', 'Es regnet nicht, und die Straße ist trotzdem nass.', 'Es regnet nicht, und die Straße ist trocken.', 'Es regnet, aber die Straße bleibt trocken.'],
+      same:['Wenn die Straße trocken ist, hat es nicht geregnet.', 'Wenn die Straße nass ist, hat es geregnet.', 'Wenn es nicht regnet, ist die Straße trocken.']},
+    {key:'Hund', s:'Wenn etwas ein Hund ist, dann ist es ein Tier.', A:'Hunde', B:'Tiere',
+      note:'Das heißt dasselbe wie: Alle Hunde sind Tiere.',
+      f:{ay:['Bello ist ein Hund.', 'Ist Bello ein Tier?'], an:['Mimi ist kein Hund.', 'Ist Mimi ein Tier?'], by:['Flocke ist ein Tier.', 'Ist Flocke ein Hund?'], bn:['Der Stein ist kein Tier.', 'Ist der Stein ein Hund?']},
+      ex:{an:'Mimi kann eine Katze sein, aber auch ein Teddy.', by:'Flocke kann auch ein Hase sein.'},
+      sameWhy:'„Alle Hunde sind Tiere“ heißt genau: Wenn etwas ein Hund ist, ist es ein Tier. Die anderen drehen den Satz falsch um.',
+      same:['Alle Hunde sind Tiere.', 'Alle Tiere sind Hunde.', 'Wenn etwas kein Hund ist, ist es kein Tier.']},
+    {key:'Zimmer', s:'Wenn du dein Zimmer aufräumst, darfst du raus.', A:'aufgeräumt', B:'darf raus',
+      note:'Im Alltag ist hier oft „nur wenn“ gemeint. Genau gelesen verspricht der Satz aber nur etwas für den Fall, dass du aufräumst.',
+      f:{ay:['Lina hat aufgeräumt.', 'Darf Lina raus?'], an:['Lina hat nicht aufgeräumt.', 'Darf Lina raus?'], by:['Lina darf raus.', 'Hat Lina aufgeräumt?'], bn:['Lina darf nicht raus.', 'Hat Lina aufgeräumt?']},
+      ex:{an:'Genau gelesen sagt der Satz nichts darüber. Nur wenn es heißt „nur wenn“, wäre die Antwort nein.', by:'Vielleicht durfte Lina aus einem anderen Grund raus.'},
+      brk:['Lina räumt auf und darf raus.', 'Lina räumt nicht auf und darf trotzdem raus.', 'Lina räumt nicht auf und darf nicht raus.', 'Lina räumt auf und darf trotzdem nicht raus.'],
+      same:['Wenn du nicht raus darfst, hast du nicht aufgeräumt.', 'Wenn du raus darfst, hast du aufgeräumt.', 'Wenn du nicht aufräumst, darfst du nicht raus.']},
+    {key:'Klingel', s:'Wenn es klingelt, ist die Pause vorbei.', A:'es klingelt', B:'Pause vorbei',
+      f:{ay:['Es klingelt.', 'Ist die Pause vorbei?'], an:['Es klingelt nicht.', 'Ist die Pause vorbei?'], by:['Die Pause ist vorbei.', 'Hat es geklingelt?'], bn:['Die Pause ist noch nicht vorbei.', 'Hat es geklingelt?']},
+      ex:{an:'Vielleicht ruft die Lehrerin alle rein.', by:'Vielleicht hat die Lehrerin alle reingerufen.'},
+      brk:['Es klingelt, und die Pause ist vorbei.', 'Es klingelt nicht, aber die Pause ist trotzdem vorbei.', 'Es klingelt nicht, und die Pause geht weiter.', 'Es klingelt, aber die Pause geht weiter.'],
+      same:['Wenn die Pause noch nicht vorbei ist, hat es nicht geklingelt.', 'Wenn die Pause vorbei ist, hat es geklingelt.', 'Wenn es nicht klingelt, ist die Pause nicht vorbei.']},
+    {key:'Zu spät', s:'Wer zu spät kommt, verpasst den Anfang.', A:'zu spät', B:'Anfang verpasst',
+      note:'„Wer …, der …“ ist auch ein Wenn-dann: Wenn du zu spät kommst, verpasst du den Anfang.',
+      f:{ay:['Tim kommt zu spät.', 'Verpasst Tim den Anfang?'], an:['Tim kommt pünktlich.', 'Verpasst Tim den Anfang?'], by:['Tim hat den Anfang verpasst.', 'Ist Tim zu spät gekommen?'], bn:['Tim hat den Anfang gesehen.', 'Ist Tim zu spät gekommen?']},
+      ex:{an:'Vielleicht war Tim pünktlich, hat aber nicht hingeschaut.', by:'Vielleicht war Tim da, hat aber nicht hingeschaut.'},
+      brk:['Tim kommt zu spät und verpasst den Anfang.', 'Tim kommt pünktlich, verpasst den Anfang aber trotzdem.', 'Tim kommt pünktlich und sieht den Anfang.', 'Tim kommt zu spät und sieht trotzdem den Anfang.'],
+      same:['Wenn du den Anfang gesehen hast, bist du nicht zu spät gekommen.', 'Wer den Anfang verpasst, ist zu spät gekommen.', 'Wer pünktlich kommt, sieht den Anfang.']},
+  ];
+  const KINDS = ['ay', 'an', 'by', 'bn'];
+  const HL = {ay:['in'], an:['ring', 'out'], by:['in', 'ring'], bn:['out']};
+  const ANS = {ay:0, an:1, by:1, bn:2};
+  const VERD = ['<b class="v-yes">Ja, sicher.</b>', '<b class="v-maybe">Kann sein.</b>', '<b class="v-no">Nein, sicher nicht.</b>'];
+  const DIR = {ay:'vorwärts', an:'vorwärts mit nicht', by:'rückwärts', bn:'rückwärts mit nicht'};
+  function reason(R, k){
+    return {
+      ay:`Das liegt im kleinen Kreis „${R.A}“. Der liegt ganz im großen Kreis „${R.B}“.`,
+      an:`Das liegt außerhalb vom kleinen Kreis. Da ist Platz im großen Kreis und draußen. Die Regel sagt nur etwas über den kleinen Kreis. ${R.ex.an}`,
+      by:`Das liegt im großen Kreis „${R.B}“. Aber nicht alles darin liegt im kleinen Kreis. Das ist die Rückwärts-Falle! ${R.ex.by}`,
+      bn:`Das liegt außerhalb vom großen Kreis. Dort ist nichts vom kleinen Kreis.`,
+    }[k];
+  }
+
+  // ---------- card 2: read precisely ----------
+  const S = {r:0, k:null};
+  function sDraw(){
+    const R = RULES[S.r];
+    $('#s-sent').textContent = `„${R.s}“`;
+    $('#s-note').textContent = R.note || '';
+    $('#s-note').hidden = !R.note;
+    $('#s-venn').innerHTML = venn({A:R.A, B:R.B, hl:S.k ? HL[S.k] : []});
+    $('#s-asks').innerHTML = KINDS.map(k => `<button type="button" class="ask${S.k === k ? ' sel' : ''}" data-k="${k}"><span class="dir">${DIR[k]}</span>${R.f[k][0]} ${R.f[k][1]}</button>`).join('');
+    $('#s-out').innerHTML = S.k ? `${R.f[S.k][0]} ${R.f[S.k][1]} ${VERD[ANS[S.k]]} ${reason(R, S.k)}` : 'Tipp auf eine Frage. Der grüne Bereich zeigt, wo du dann im Bild bist.';
+    $$('#s-chips .chip').forEach((c, i) => c.classList.toggle('sel', i === S.r));
+    const first = $('#s-asks .ask'); if (first && !S.used) first.classList.add('nudge');
+  }
+  RULES.forEach((R, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = R.key;
+    b.addEventListener('click', () => { S.r = i; S.k = null; sDraw(); });
+    $('#s-chips').appendChild(b);
+  });
+  $('#s-asks').addEventListener('click', e => { const b = e.target.closest('.ask'); if (!b) return; S.k = b.dataset.k; S.used = true; sDraw(); });
+
+  // mini diagrams in the rule cards
+  $$('[data-mini]').forEach(el => {
+    const m = el.dataset.mini;
+    el.innerHTML = m === 'dog' ? venn({A:'Hunde', B:'Tiere', lbl:40, label:'Kleiner Kreis Hunde im großen Kreis Tiere'})
+      : venn({A:'Regen', B:'nass', hl:m.split(','), lbl:40, label:'Kleiner Kreis Regen im großen Kreis nass'});
+  });
+
+  // ---------- trainer ----------
+  const ROUND = 10;
+  const Q = {tasks:[], i:0};
+  const cur = () => Q.tasks[Q.i];
+  let lastR = null;
+  const rule = pool => { const r = pick(pool.filter(x => x !== lastR)); lastR = r; return r; };
+  const base = () => ({done:false, firstOk:true, show:false, msg:'', cls:'', st:{}});
+  function mkL(k){ return {...base(), type:'L', R:rule(RULES), k, opts:['Ja, sicher', 'Kann sein', 'Nein, sicher nicht'], ans:ANS[k]}; }
+  function mkB(){
+    const R = rule(RULES.filter(x => x.brk)), order = shuffle([0, 1, 2, 3]);
+    return {...base(), type:'B', R, opts:order.map(j => R.brk[j]), ans:order.indexOf(3)};
+  }
+  function mkS(){
+    const R = rule(RULES), order = shuffle([0, 1, 2]);
+    return {...base(), type:'S', R, opts:order.map(j => R.same[j]), ans:order.indexOf(0)};
+  }
+  function newRound(){
+    const ks = shuffle(['ay', 'an', 'by', 'by', 'bn', pick(['an', 'bn'])]);
+    Q.tasks = [mkL(ks[0]), mkL(ks[1]), mkB(), mkL(ks[2]), mkS(), mkL(ks[3]), mkB(), mkL(ks[4]), mkS(), mkL(ks[5])];
+    Q.i = 0; render();
+  }
+  function explain(t){
+    const R = t.R;
+    if (t.type === 'L') return `${VERD[t.ans]} ${reason(R, t.k)}`;
+    if (t.type === 'B') return `Die Regel verspricht: ${R.s.replace(/\.$/, '')}. „${R.brk[3]}“ passt nicht dazu. Im Bild hat dieser Fall keinen Platz. Die anderen drei sind erlaubt.`;
+    if (R.sameWhy) return R.sameWhy;
+    return `„${R.same[0]}“ ist die Rückwärts-Regel mit nicht. Sie stimmt immer. Die anderen drehen den Satz falsch um. Das ist die Rückwärts-Falle!`;
+  }
+  function hintText(t){
+    if (t.type === 'L') return `Der grüne Bereich zeigt, wo du bist, wenn gilt: ${t.R.f[t.k][0]} Liegt dort alles im kleinen Kreis, nur ein Teil oder gar nichts?`;
+    if (t.type === 'B') return 'Im Bild gibt es nur drei Plätze: im kleinen Kreis, im großen Kreis außen herum und draußen. Welcher Fall findet keinen Platz?';
+    return 'Vorwärts gilt der Satz immer. Rückwärts gilt er nur mit „nicht“: Was außerhalb vom großen Kreis ist, ist auch außerhalb vom kleinen. Und „Alle A sind B“ heißt dasselbe wie „Wenn A, dann B“.';
+  }
+
+  function render(){
+    const t = cur(), R = t.R;
+    let h = `<p class="regel"><span>Regel</span>${R.s}</p>`;
+    if (t.type === 'L') h += `<p class="fact"><b>${R.f[t.k][0]}</b> ${R.f[t.k][1]}</p>`;
+    else if (t.type === 'B') h += `<p class="task">Was bricht die Regel?</p>`;
+    else h += `<p class="task">Welcher Satz sagt dasselbe und stimmt immer?</p>`;
+    if (t.show || t.done) h += `<div class="qvenn">${venn({A:R.A, B:R.B, hl:t.type === 'L' ? HL[t.k] : []})}</div>`;
+    h += `<div class="ops${t.type === 'L' ? ' three' : ''}">${t.opts.map((o, k) => `<button type="button" class="op${t.st[k] ? ' ' + t.st[k] : ''}" data-o="${k}"${t.done || t.st[k] === 'wrong' ? ' disabled' : ''}>${o}</button>`).join('')}</div>`;
+    if (!t.done && !t.show) h += `<div class="controls"><button class="btn ghost" id="qhint" type="button">Zeig's mir</button></div>`;
+    h += `<p class="say ${t.cls}" id="qsay" aria-live="polite">${t.msg}</p>`;
+    if (t.done) h += `<div class="controls"><button class="btn" id="qnext" type="button">${Q.i + 1 < ROUND ? 'Nächste Aufgabe' : 'Fertig'}</button></div>`;
+    $('#qbody').innerHTML = h;
+    wire(t); top();
+  }
+  function top(){
+    $('#qpos').textContent = `Aufgabe ${Math.min(Q.i + 1, ROUND)} von ${ROUND}`;
+    $('#qscore').textContent = `Sofort richtig: ${Q.tasks.filter(x => x.done && x.firstOk).length}`;
+    $('#qbar').style.width = `${(Q.i + (cur().done ? 1 : 0)) / ROUND * 100}%`;
+  }
+  function wire(t){
+    $$('#qbody [data-o]').forEach(b => b.addEventListener('click', () => {
+      if (t.done) return;
+      const k = +b.dataset.o;
+      if (k !== t.ans){
+        t.firstOk = false; t.st[k] = 'wrong'; t.cls = 'no'; t.show = true;
+        t.msg = `Noch nicht. ${hintText(t)}`; render(); return;
+      }
+      chime(); t.st[k] = 'right'; t.done = true; t.cls = 'ok';
+      t.msg = `Richtig! ${explain(t)}`;
+      render(); const nx = $('#qnext'); if (nx) nx.focus({preventScroll:true});
+    }));
+    const hint = $('#qhint');
+    if (hint) hint.addEventListener('click', () => { t.show = true; t.firstOk = false; t.cls = ''; t.msg = hintText(t); render(); });
+    const nx = $('#qnext');
+    if (nx) nx.addEventListener('click', () => { Q.i++; Q.i < ROUND ? render() : finish(); });
+  }
+  function finish(){
+    const ok = Q.tasks.filter(x => x.firstOk).length;
+    $('#qbody').innerHTML = `<p class="done">Geschafft! ${ok} von ${ROUND} Aufgaben waren sofort richtig.</p>
+      <div class="controls"><button class="btn" id="again" type="button">Neue Runde</button></div>`;
+    $('#qpos').textContent = `${ROUND} von ${ROUND}`; $('#qbar').style.width = '100%';
+    $('#again').addEventListener('click', newRound);
+  }
+
+  vReset(); sDraw(); newRound();
+})();
+</script>
+</body>
+</html>
