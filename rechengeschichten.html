@@ -6,7 +6,7 @@
 <title>Rechengeschichten</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* Layout: same Karopapier world as the other pages. Rule strip (whole / piece / count) on top, then the story trainer as one card that unfolds step by step. */
+/* Layout: same Karopapier world as the other pages. The teacher's three steps (Verstehen, Rechenweg, Rückschau und Antwort) on top, rule strips for mal/geteilt and plus/minus, then the story trainer that walks through the three steps. */
 :root{
   --paper:#fbfcff; --grid:#e3e9f5; --ink:#1a2342; --ink-soft:#56607c;
   --pen:#2447c9; --pen-ink:#ffffff; --card:#ffffff; --line:#cdd6ea;
@@ -214,6 +214,68 @@ footer a{color:var(--pen)}
 .tri-hint{display:grid; grid-template-columns:130px minmax(0,1fr); gap:16px; align-items:center; font-size:18px}
 .tri-hint b{font-family:var(--display)}
 
+/* ---------- three steps (Sachaufgaben) ---------- */
+.how{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:14px}
+.how-card{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:16px; display:grid; gap:8px; align-content:start; min-width:0}
+.how-card .num{font:800 30px/1 var(--display); color:var(--pen)}
+.how-card h3{font-size:19px}
+.how-card ul{margin:0; padding-left:18px; color:var(--ink-soft); font-size:15px}
+.how-card .ex{font-size:15px; border-top:1.5px dashed var(--line); padding-top:8px}
+.how-card .ex b{font-family:var(--display)}
+.example{font-size:18px; max-width:62ch; margin-top:12px; padding:14px 16px; border-radius:14px; background:var(--card); border:1.5px solid var(--line)}
+.mk-q{background:color-mix(in srgb,var(--no) 16%,transparent); border-radius:6px; padding:0 3px}
+.mk-g{color:var(--pen); font-weight:700}
+.mk-x{text-decoration:line-through; text-decoration-color:var(--no); text-decoration-thickness:2px; color:var(--ink-soft)}
+.sub-h{font:750 18px/1.2 var(--display); margin:22px 0 0; color:var(--ink-soft)}
+
+/* plus / minus mini bars */
+.mb .row i.wide{flex:2}
+.mb .row i.gap{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--rn) 30%,transparent) 6px 9px)}
+.mb .row.short{width:62%}
+.mb .row.long i{background:var(--piece)}
+.mb .tag{font:700 12px/1 var(--display); color:var(--ink-soft)}
+
+/* trainer frame */
+.steps3{display:flex; flex-wrap:wrap; gap:6px; list-style:none; margin:0; padding:0}
+.steps3 li{font:700 14px/1.2 var(--display); padding:7px 11px; border-radius:999px; border:1.5px solid var(--line); color:var(--ink-soft)}
+.steps3 li.now{border-color:var(--pen); color:var(--pen)}
+.steps3 li.done{background:color-mix(in srgb,var(--ok) 14%,transparent); border-color:transparent; color:var(--ok)}
+.block{display:grid; gap:14px; border-top:2px solid var(--line); padding-top:18px}
+.block > h3{font-size:clamp(20px,3vw,24px)}
+.block > h3 .bn{display:inline-grid; place-items:center; width:1.5em; height:1.5em; border-radius:50%; background:var(--pen); color:var(--pen-ink); font-size:.8em; margin-right:6px; vertical-align:.1em}
+.checks{list-style:none; margin:0; padding:0; display:grid; gap:4px; font-size:17px}
+.checks li{display:block; padding-left:1.4em; text-indent:-1.4em}
+.checks li::before{content:"○"; display:inline-block; width:1.4em; text-indent:0; color:var(--ink-soft); font-weight:700}
+.checks li.ok::before{content:"✓"; color:var(--ok)}
+.checks li.now{font-weight:700}
+.checks li span{color:var(--ink-soft); font-weight:400}
+.sent{font:inherit; color:inherit; text-align:left; background:transparent; border:0; border-bottom:2px dashed var(--line); padding:0 1px; cursor:pointer; line-height:inherit}
+.sent:hover{border-bottom-color:var(--pen); background:color-mix(in srgb,var(--pen) 8%,transparent)}
+.sent:focus-visible{outline:3px solid var(--pen); outline-offset:2px}
+.sent.no{border-bottom-color:var(--no)}
+.gesucht{background:color-mix(in srgb,var(--no) 16%,transparent); border-radius:6px; padding:0 3px; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+.chip.ro{cursor:inherit; border-color:var(--line); color:var(--pen); background:var(--paper)}
+.chip.cut{text-decoration:line-through; text-decoration-color:var(--no); text-decoration-thickness:2px; color:var(--ink-soft); border-style:dashed; cursor:default}
+.chip.placed[data-c="1"]{background:var(--rw)}
+.chip.placed[data-c="2"]{background:var(--rp)}
+.chip.placed[data-c="3"]{background:var(--rn)}
+.slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+.slot[data-c="1"]{--c:var(--rw)} .slot[data-c="2"]{--c:var(--rp)} .slot[data-c="3"]{--c:var(--rn)} .slot[data-c="x"]{--c:var(--ink-soft)}
+.slot[data-c="x"].filled .s-val{text-decoration:line-through; text-decoration-color:var(--no)}
+.conv{font:750 clamp(22px,3.4vw,28px)/1.3 var(--display); font-variant-numeric:tabular-nums}
+.ops.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ops.one{grid-template-columns:minmax(0,1fr)}
+.ops.one .op{text-align:left; font-size:clamp(18px,2.6vw,21px); font-weight:600}
+.noted{font:750 clamp(20px,3vw,26px)/1.3 var(--display); font-variant-numeric:tabular-nums; color:var(--ok)}
+.note-label{font:700 13px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft)}
+.sub{display:grid; gap:10px}
+.sub h4{margin:0; font:750 18px/1.2 var(--display)}
+.cmpbars{display:grid; gap:6px}
+.cmpbars .lab{font:700 14px/1.2 var(--display); color:var(--ink-soft)}
+.cmpbars .mbar{height:46px}
+.pc.gapq{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--rn) 28%,transparent) 8px 12px); color:var(--rn); animation:none}
+.pc.ghost{background:transparent; border-right:0; animation:none}
+
 @media (max-width:680px){
   .tri-box{grid-template-columns:minmax(0,1fr)}
   .tri-box .tri{max-width:300px; margin:0 auto}
@@ -224,6 +286,9 @@ footer a{color:var(--pen)}
   .slot .s-sub{grid-column:2}
   .slot .s-val{grid-row:1 / span 2; grid-column:3; align-self:center}
   .ops{grid-template-columns:minmax(0,1fr)}
+  .ops.three:not(.keep){grid-template-columns:minmax(0,1fr)}
+  .how{grid-template-columns:minmax(0,1fr)}
+  .slots{grid-template-columns:minmax(0,1fr)}
   .btn{font-size:17px; padding:12px 18px}
   .pc{font-size:12px}
 }
@@ -236,13 +301,39 @@ footer a{color:var(--pen)}
 <body>
 <main class="wrap">
   <header>
-    <div class="eyebrow">Erst malen, dann rechnen</div>
+    <div class="eyebrow">Sachaufgaben</div>
     <h1>Rechengeschichten</h1>
-    <p class="lede">Jede dieser Geschichten hat drei Teile: <b class="w">das Ganze</b>, <b class="p">ein Stück</b> und <b class="n">die Anzahl</b> der Stücke. Zwei davon stehen in der Geschichte. Der dritte fehlt. Was fehlt, verrät die Rechnung.</p>
+    <p class="lede">Sachaufgaben löst du in drei Schritten: verstehen, rechnen, zurückschauen. Ein Bild zeigt dir, ob plus, minus, mal oder geteilt passt. Mit Geld, Längen, Gewichten und Zeit.</p>
   </header>
 
+  <section aria-labelledby="how-title">
+    <h2 id="how-title">So gehst du vor</h2>
+    <p class="example">Beispiel: Ein Heft kostet <span class="mk-g">1,20 €</span>. Mia kauft <span class="mk-g">4 Hefte</span>. Ihr Bruder ist <span class="mk-x">8 Jahre</span> alt. <span class="mk-q">Wie viel muss Mia bezahlen?</span></p>
+    <div class="how">
+      <div class="how-card">
+        <span class="num">1</span>
+        <h3>Verstehen der Aufgabe</h3>
+        <ul><li>Was ist gesucht?</li><li>Was ist gegeben?</li><li>Was ist wichtig?</li></ul>
+        <p class="ex">Gesucht ist der Preis für <b>alle</b> Hefte. Gegeben sind 1,20 € und 4 Hefte. Wie alt der Bruder ist, ist <b>nicht wichtig</b>.</p>
+      </div>
+      <div class="how-card">
+        <span class="num">2</span>
+        <h3>Rechenweg durchführen und notieren</h3>
+        <ul><li>Bild malen</li><li>Rechnung wählen</li><li>ausrechnen und aufschreiben</li></ul>
+        <p class="ex">4 Stücke zu je 1,20 €: das ist mal.<br><b>1,20 € · 4 = 4,80 €</b><br>In Cent: 120 ct · 4 = 480 ct.</p>
+      </div>
+      <div class="how-card">
+        <span class="num">3</span>
+        <h3>Rückschau und Antwort</h3>
+        <ul><li>Ergebnis überprüfen</li><li>Antwortsatz formulieren</li></ul>
+        <p class="ex">Probe: 4,80 € : 4 = 1,20 € ✓<br>Kann das sein? 4 Hefte zu gut 1 € sind gut 4 €. ✓<br><b>Mia muss 4,80 € bezahlen.</b></p>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="rules-title">
-    <h2 id="rules-title">Die Regel</h2>
+    <h2 id="rules-title">Welche Rechnung passt?</h2>
+    <p class="sub-h">Mal und geteilt: das Ganze, ein Stück und die Anzahl</p>
     <div class="rules">
       <div class="rule">
         <div class="mb"><div class="tl q">? Ganzes</div><div class="top" style="border-color:var(--no)"></div>
@@ -275,15 +366,43 @@ footer a{color:var(--pen)}
       </div>
       <div id="tri-live"></div>
     </div>
+
+    <p class="sub-h">Plus und minus: Teile und das Ganze</p>
+    <div class="rules">
+      <div class="rule">
+        <div class="mb"><div class="tl q">? Ganzes</div><div class="top" style="border-color:var(--no)"></div>
+          <div class="row"><i class="wide">7 €</i><i>3 €</i></div><div class="bl">zwei Teile</div></div>
+        <div class="verdict">Das Ganze fehlt: <span class="w">plus</span></div>
+        <div class="formula">Teil + Teil</div>
+        <p class="ex">Buch 7 €, Stift 3 €. Was kostet beides? 7 € + 3 € = 10 €</p>
+      </div>
+      <div class="rule">
+        <div class="mb"><div class="tl">10 €</div><div class="top"></div>
+          <div class="row"><i class="wide">7 €</i><i class="q gap">?</i></div><div class="bl">ein Teil fehlt</div></div>
+        <div class="verdict">Ein Teil fehlt: <span class="p">minus</span></div>
+        <div class="formula">Ganzes − Teil</div>
+        <p class="ex">10 € gespart, das Buch kostet 7 €. Was bleibt? 10 € − 7 € = 3 €</p>
+      </div>
+      <div class="rule">
+        <div class="mb"><span class="tag">Ella 140 cm</span><div class="row long"><i></i></div>
+          <span class="tag">Bruder 130 cm</span><div class="row"><i class="wide"></i><i class="gap" style="flex:.4"></i></div><div class="bl q">? Unterschied</div></div>
+        <div class="verdict">Der Unterschied fehlt: <span class="n">minus</span></div>
+        <div class="formula">mehr − weniger</div>
+        <p class="ex">Wie viel größer ist Ella? 140 cm − 130 cm = 10 cm. Das ist der <a href="abstand.html">Abstand</a>.</p>
+      </div>
+    </div>
   </section>
 
   <section class="card trainer" aria-labelledby="tr-title">
-    <h2 id="tr-title" hidden>Geschichten üben</h2>
+    <div>
+      <div class="eyebrow">Jetzt du</div>
+      <h2 id="tr-title">10 Sachaufgaben</h2>
+    </div>
     <div>
       <div class="qtop"><span id="pos"></span><span id="score"></span></div>
       <div class="bar-p"><i id="pbar"></i></div>
     </div>
-    <div id="body"></div>
+    <div id="body" class="trainer"></div>
   </section>
 
   <footer>
@@ -291,8 +410,11 @@ footer a{color:var(--pen)}
     <span>Weiter:</span>
     <a href="brueche.html">Brüche</a>
     <span>Auch hier:</span>
+    <a href="abstand.html">Abstand</a>
     <a href="zahlen-sehen.html">Zahlen sehen</a>
     <a href="nullen-paare.html">Nullen-Paare</a>
+    <a href="gleiche-einheit.html">Gleiche Einheit</a>
+    <a href="zeit.html">Zeit</a>
   </footer>
 </main>
 
@@ -323,312 +445,651 @@ function chime(){
   const rand = arr => arr[Math.floor(Math.random() * arr.length)];
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  // ---------- kinds of quantities ----------
+  // ---------- kinds of quantities (values are stored in the smallest unit) ----------
   const money = c => { const e = Math.floor(c / 100), r = c % 100; return r ? `${e},${String(r).padStart(2, '0')} €` : `${e} €`; };
+  const hm = v => { const h = Math.floor(v / 60), m = v % 60; return !h ? `${m} min` : m ? `${h} h ${m} min` : `${h} h`; };
   const K = {
-    money:{f:money, unit:'€', money:true},
-    cm:{f:v => `${v} cm`, unit:'cm'},
-    km:{f:v => `${v} km`, unit:'km'},
-    ml:{f:v => `${v} ml`, unit:'ml'},
-    items: w => ({f:v => `${v} ${w}`, unit:w})
+    eur:{f:money, unit:'€', cat:'Geld', eur:true, bad:v => `${v} €`},
+    ct:{f:v => `${v} ct`, unit:'ct', cat:'Geld', cents:true, nice:money, bad:v => `${v} €`},
+    cm:{f:v => `${v} cm`, unit:'cm', cat:'Länge', bad:v => `${v} m`},
+    km:{f:v => `${v} km`, unit:'km', cat:'Länge', bad:v => `${v} m`},
+    g:{f:v => `${v} g`, unit:'g', cat:'Gewicht', bad:v => `${v} kg`},
+    kg:{f:v => `${v} kg`, unit:'kg', cat:'Gewicht', bad:v => `${v} g`},
+    min:{f:v => `${v} min`, unit:'min', cat:'Zeit', nice:v => v >= 60 ? `${v} min, also ${hm(v)}` : `${v} min`, bad:v => `${v} h`},
+    ml:{f:v => `${v} ml`, unit:'ml', cat:'Menge', bad:v => `${v} l`},
+    items:w => ({f:v => `${v} ${w}`, unit:w, cat:'Anzahl', items:true}),
+  };
+  // big units for "erst gleiche Einheit"
+  const CV = {
+    m:{f:v => `${v / 100} m`, big:'m', factor:100, link:'gleiche-einheit.html', page:'Gleiche Einheit'},
+    eur:{f:money, big:'€', factor:100, link:'gleiche-einheit.html', page:'Gleiche Einheit'},
+    kg:{f:v => `${v / 1000} kg`, big:'kg', factor:1000, link:'gleiche-einheit.html', page:'Gleiche Einheit'},
+    h:{f:v => `${v / 60} h`, big:'h', factor:60, link:'zeit.html', page:'Zeit'},
+  };
+
+  // ---------- families: which three parts belong together ----------
+  const FAM = {
+    mul:{roles:['W','P','N'], names:{W:'Das Ganze', P:'Ein Stück', N:'Anzahl'}},
+    add:{roles:['W','T','U'], names:{W:'Das Ganze', T:'Ein Teil', U:'Anderer Teil'}},
+    cmp:{roles:['G','K','D'], names:{G:'Mehr', K:'Weniger', D:'Unterschied'}},
+  };
+  const gen = {
+    mul:(v, s) => { s.P = rand(v.P); s.N = rand(v.N); s.W = s.P * s.N; },
+    add:(v, s) => { s.T = rand(v.T); s.U = rand(v.U); s.W = s.T + s.U; },
+    cmp:(v, s) => { s.K = rand(v.K); s.D = rand(v.D); s.G = s.K + s.D; },
   };
 
   // ---------- stories ----------
-  // ask: which part is missing. W = das Ganze, P = ein Stück, N = Anzahl.
+  // ask = missing part. x = a number that is not needed. conv = one number in a bigger unit.
   const T = [
-    {id:'diesel', ask:'N', k:K.money, P:[150,180,120], N:[10,20,30],
+    {id:'diesel', g:'wie viele Liter sie getankt hat', fam:'mul', ask:'N', k:K.eur, v:{P:[150,180,120], N:[10,20,30]},
      text:'1 Liter Diesel kostet {P}. Frau Müller tankt für {W}.', q:'Wie viele Liter hat sie getankt?',
      nText:n => `${n} Liter`, nWord:'Liter', lab:{W:'insgesamt bezahlt', P:'Preis für 1 Liter', N:'Liter'},
-     ans:'Frau Müller hat {A} getankt.',
+     ans:'Frau Müller hat {R} getankt.', alt:'Frau Müller hat {W} bezahlt.',
      hint:{W:'Für {W} tankt sie insgesamt. Das ist das Ganze.', P:'{P} kostet ein einziger Liter. Das ist ein Stück.'}},
-    {id:'band', ask:'N', k:K.cm, P:[20,25,30,40], N:[4,6,8,12],
-     text:'Ein Geschenkband ist {W} lang. Lea schneidet Stücke von je {P} ab.', q:'Wie viele Stücke bekommt sie?',
+    {id:'band', g:'wie viele Stücke sie bekommt', fam:'mul', ask:'N', k:K.cm, v:{P:[20,25,30,40], N:[4,6,8,12]},
+     text:'Ein Geschenkband ist {W} lang. Es ist {X} breit. Lea schneidet Stücke von je {P} ab.', q:'Wie viele Stücke bekommt sie?',
+     x:{v:[2,3,4], f:v => `${v} cm`, why:'Wie breit das Band ist, ändert nichts an der Zahl der Stücke.'},
      nText:n => `${n} Stücke`, nWord:'Stücke', lab:{W:'ganzes Band', P:'ein Stück Band', N:'Stücke'},
-     ans:'Lea bekommt {A}.',
+     ans:'Lea bekommt {R}.', alt:'Ein Stück ist {P} lang.',
      hint:{W:'{W} ist das ganze Band. Das ist das Ganze.', P:'{P} ist ein abgeschnittenes Stück.'}},
-    {id:'kekse', ask:'N', k:K.items('Kekse'), P:[6,8,9,12], N:[4,5,6,7],
+    {id:'kekse', g:'wie viele Dosen sie braucht', fam:'mul', ask:'N', k:K.items('Kekse'), v:{P:[6,8,9,12], N:[4,5,6,7]},
      text:'Oma hat {W} gebacken. In jede Dose passen {P}.', q:'Wie viele Dosen braucht sie?',
      nText:n => `${n} Dosen`, nWord:'Dosen', lab:{W:'alle Kekse', P:'Kekse in 1 Dose', N:'Dosen'},
-     ans:'Oma braucht {A}.',
+     ans:'Oma braucht {R}.', alt:'Oma hat {W} gebacken.',
      hint:{W:'{W} sind alle Kekse zusammen. Das ist das Ganze.', P:'{P} passen in eine Dose. Das ist ein Stück.'}},
-    {id:'sparen', ask:'N', k:K.money, P:[200,250,300,500], N:[4,6,8],
+    {id:'sparen', g:'wie viele Wochen er sparen muss', fam:'mul', ask:'N', k:K.eur, v:{P:[200,250,300,500], N:[4,6,8]},
      text:'Tim spart jede Woche {P}. Er möchte ein Spiel für {W} kaufen.', q:'Wie viele Wochen muss er sparen?',
      nText:n => `${n} Wochen`, nWord:'Wochen', lab:{W:'Preis vom Spiel', P:'Geld pro Woche', N:'Wochen'},
-     ans:'Tim muss {A} sparen.',
+     ans:'Tim muss {R} sparen.', alt:'Das Spiel kostet {W}.',
      hint:{W:'{W} braucht er insgesamt. Das ist das Ganze.', P:'{P} spart er in einer Woche. Das ist ein Stück.'}},
-
-    {id:'pizza', ask:'P', k:K.money, P:[450,600,750,800], N:[3,4,5,6],
+    {id:'pizza', g:'was eine Freundin zahlt', fam:'mul', ask:'P', k:K.eur, v:{P:[450,600,750,800], N:[3,4,5,6]},
      text:'{N} essen zusammen Pizza. Die Rechnung beträgt {W}. Sie teilen gerecht.', q:'Wie viel zahlt jede?',
      nText:n => `${n} Freundinnen`, nWord:'Freundinnen', lab:{W:'ganze Rechnung', P:'eine Freundin zahlt', N:'Freundinnen'},
-     ans:'Jede Freundin zahlt {A}.',
+     ans:'Jede Freundin zahlt {R}.', alt:'Zusammen zahlen sie {W}.',
      hint:{W:'{W} ist die ganze Rechnung. Das ist das Ganze.', N:'{N}: So viele teilen sich die Rechnung. Das ist die Anzahl.'}},
-    {id:'paket', ask:'P', k:K.money, P:[80,90,120,150], N:[5,8,10],
+    {id:'paket', g:'was ein Heft kostet', fam:'mul', ask:'P', k:K.eur, v:{P:[80,90,120,150], N:[5,8,10]},
      text:'Ein Paket mit {N} kostet {W}.', q:'Wie viel kostet ein Heft?',
      nText:n => `${n} Heften`, nWord:'Hefte', lab:{W:'ganzes Paket', P:'ein Heft', N:'Hefte'},
-     ans:'Ein Heft kostet {A}.',
+     ans:'Ein Heft kostet {R}.', alt:'Das Paket kostet {W}.',
      hint:{W:'{W} kostet das ganze Paket. Das ist das Ganze.', N:'{N} sind im Paket. Das ist die Anzahl.'}},
-    {id:'auto', ask:'P', k:K.km, P:[80,90,100,120], N:[2,3,4],
+    {id:'auto', g:'wie weit er in 1 Stunde fährt', fam:'mul', ask:'P', k:K.km, v:{P:[80,90,100,120], N:[2,3,4]},
      text:'Papa fährt {W} weit. Er braucht dafür {N} und fährt immer gleich schnell.', q:'Wie viele Kilometer schafft er in einer Stunde?',
      nText:n => `${n} Stunden`, nWord:'Stunden', lab:{W:'ganze Strecke', P:'in 1 Stunde', N:'Stunden'},
-     ans:'Papa schafft {A} in einer Stunde.',
+     ans:'Papa schafft {R} in einer Stunde.', alt:'Papa fährt {W} weit.',
      hint:{W:'{W} ist die ganze Strecke. Das ist das Ganze.', N:'{N}: so viele Stunden ist er unterwegs. Das ist die Anzahl.'}},
-    {id:'saft', ask:'P', k:K.ml, P:[150,200,250], N:[4,6,8],
+    {id:'saft', g:'wie viel Saft in 1 Glas kommt', fam:'mul', ask:'P', k:K.ml, v:{P:[150,200,250], N:[4,6,8]},
      text:'{W} Saft werden gleichmäßig auf {N} verteilt.', q:'Wie viel Saft kommt in jedes Glas?',
      nText:n => `${n} Gläser`, nWord:'Gläser', lab:{W:'aller Saft', P:'in 1 Glas', N:'Gläser'},
-     ans:'In jedes Glas kommen {A}.',
+     ans:'In jedes Glas kommen {R}.', alt:'Es gibt {W} Saft.',
      hint:{W:'{W} ist der ganze Saft. Das ist das Ganze.', N:'{N}: auf so viele wird verteilt. Das ist die Anzahl.'}},
-
-    {id:'hefte', ask:'W', k:K.money, P:[80,95,120,150], N:[3,4,5,6],
-     text:'Ein Heft kostet {P}. Mia kauft {N}.', q:'Wie viel muss sie bezahlen?',
+    {id:'mehl', g:'wie viel Mehl in 1 Dose kommt', fam:'mul', ask:'P', k:K.g, v:{P:[250,300,400,500], N:[2,3,4]},
+     text:'{W} Mehl werden gerecht auf {N} verteilt.', q:'Wie viel Mehl kommt in jede Dose?',
+     nText:n => `${n} Dosen`, nWord:'Dosen', lab:{W:'alles Mehl', P:'Mehl in 1 Dose', N:'Dosen'},
+     ans:'In jede Dose kommen {R} Mehl.', alt:'Insgesamt sind es {W} Mehl.'},
+    {id:'hefte', g:'was alle Hefte zusammen kosten', fam:'mul', ask:'W', k:K.eur, v:{P:[80,95,120,150], N:[3,4,5,6]},
+     text:'Ein Heft kostet {P}. Mia kauft {N}. Ihr Bruder ist {X} alt.', q:'Wie viel muss Mia bezahlen?',
+     x:{v:[7,8,9], f:v => `${v} Jahre`, why:'Wie alt der Bruder ist, hat mit dem Preis nichts zu tun.'},
      nText:n => `${n} Hefte`, nWord:'Hefte', lab:{W:'alles zusammen', P:'ein Heft', N:'Hefte'},
-     ans:'Mia muss {A} bezahlen.',
+     ans:'Mia muss {R} bezahlen.', alt:'Ein Heft kostet {P}.',
      hint:{P:'{P} kostet ein einziges Heft. Das ist ein Stück.', N:'{N} kauft sie. Das ist die Anzahl.'}},
-    {id:'benzin', ask:'W', k:K.money, P:[160,170,180], N:[10,20,30],
+    {id:'benzin', g:'was er insgesamt bezahlt', fam:'mul', ask:'W', k:K.eur, v:{P:[160,170,180], N:[10,20,30]},
      text:'1 Liter Benzin kostet {P}. Herr Yilmaz tankt {N}.', q:'Wie viel muss er bezahlen?',
      nText:n => `${n} Liter`, nWord:'Liter', lab:{W:'insgesamt', P:'Preis für 1 Liter', N:'Liter'},
-     ans:'Herr Yilmaz muss {A} bezahlen.',
+     ans:'Herr Yilmaz muss {R} bezahlen.', alt:'1 Liter Benzin kostet {P}.',
      hint:{P:'{P} kostet ein einziger Liter. Das ist ein Stück.', N:'{N} tankt er. Das ist die Anzahl.'}},
-    {id:'kisten', ask:'W', k:K.items('Flaschen'), P:[6,12,20], N:[5,8,10],
+    {id:'kisten', g:'wie viele Flaschen es zusammen sind', fam:'mul', ask:'W', k:K.items('Flaschen'), v:{P:[6,12,20], N:[5,8,10]},
      text:'In eine Kiste passen {P}. Im Lager stehen {N}.', q:'Wie viele Flaschen sind das zusammen?',
      nText:n => `${n} volle Kisten`, nWord:'Kisten', lab:{W:'alle Flaschen', P:'Flaschen in 1 Kiste', N:'Kisten'},
-     ans:'Das sind {A}.',
+     ans:'Das sind {R}.', alt:'Im Lager stehen {N}.',
      hint:{P:'{P} sind in einer Kiste. Das ist ein Stück.', N:'{N}: so viele Kisten gibt es. Das ist die Anzahl.'}},
-    {id:'lesen', ask:'W', k:K.items('Seiten'), P:[12,15,20,25], N:[5,6,7],
-     text:'Lisa liest jeden Tag {P}.', q:'Wie viele Seiten hat sie nach {N} gelesen?',
+    {id:'lesen', g:'wie viele Seiten sie bis dahin gelesen hat', fam:'mul', ask:'W', k:K.items('Seiten'), v:{P:[12,15,20,25], N:[5,6,7]},
+     text:'Lisa liest jeden Tag {P}. Ihr Buch hat {X}.', q:'Wie viele Seiten hat sie nach {N} gelesen?',
+     x:{v:[180,200,240], f:v => `${v} Seiten`, why:'Wie dick das ganze Buch ist, ist egal. Gefragt ist, wie viel sie bis dahin gelesen hat.'},
      nText:n => `${n} Tagen`, nWord:'Tage', lab:{W:'alle Seiten', P:'Seiten an 1 Tag', N:'Tage'},
-     ans:'Lisa hat {A} gelesen.',
-     hint:{P:'{P} liest sie an einem Tag. Das ist ein Stück.', N:'{N}: so lange liest sie. Das ist die Anzahl.'}}
+     ans:'Lisa hat {R} gelesen.', alt:'Lisa liest jeden Tag {P}.',
+     hint:{P:'{P} liest sie an einem Tag. Das ist ein Stück.', N:'{N}: so lange liest sie. Das ist die Anzahl.'}},
+    {id:'training', g:'wie lange er zusammen trainiert', fam:'mul', ask:'W', k:K.min, v:{P:[15,20,25,30], N:[3,4,5]},
+     text:'Jonas trainiert jeden Tag {P} Fußball.', q:'Wie lange trainiert er in {N} zusammen?',
+     nText:n => `${n} Tagen`, nWord:'Tage', lab:{W:'Zeit zusammen', P:'Zeit an 1 Tag', N:'Tage'},
+     ans:'Jonas trainiert zusammen {R}.', alt:'Jonas trainiert jeden Tag {P}.'},
+    {id:'aepfel', g:'wie viele Äpfel in der Tüte sind', fam:'mul', ask:'N', k:K.g, conv:{role:'W', cv:CV.kg},
+     gen:s => { s.P = rand([200,250]); s.N = rand(s.P === 200 ? [5,10,15] : [4,8,12]); s.W = s.P * s.N; },
+     text:'Mama kauft eine Tüte Äpfel. Die Äpfel wiegen zusammen {W}. Jeder Apfel wiegt {P}.', q:'Wie viele Äpfel sind in der Tüte?',
+     nText:n => `${n} Äpfel`, nWord:'Äpfel', lab:{W:'alle Äpfel', P:'1 Apfel', N:'Äpfel'},
+     ans:'In der Tüte sind {R}.', alt:'Die Äpfel wiegen zusammen {W}.'},
+
+    {id:'einkauf', g:'was beides zusammen kostet', fam:'add', ask:'W', k:K.eur, v:{T:[690,850,1250], U:[95,180,250]},
+     text:'Lena kauft ein Buch für {T} und einen Stift für {U}. Sie hat {X} dabei.', q:'Wie viel kostet beides zusammen?',
+     x:{v:[2000,5000], f:money, why:'Wie viel Geld sie dabei hat, ändert nichts am Preis. Gefragt ist, was beides zusammen kostet.'},
+     lab:{W:'beides zusammen', T:'Buch', U:'Stift'},
+     ans:'Beides zusammen kostet {R}.', alt:'Das Buch kostet {T}.'},
+    {id:'rueckgeld', g:'wie viel Geld er zurückbekommt', fam:'add', ask:'U', k:K.ct, conv:{role:'W', cv:CV.eur},
+     gen:s => { s.W = rand([200,500]); s.T = rand([60,70,80,90]); s.U = s.W - s.T; },
+     text:'Ben kauft ein Eis für {T}. Er bezahlt mit {W}.', q:'Wie viel Geld bekommt er zurück?',
+     lab:{W:'bezahlt', T:'Eis', U:'Rückgeld'},
+     ans:'Ben bekommt {R} zurück.', alt:'Das Eis kostet {T}.'},
+    {id:'leine', g:'wie lang der Rest ist', fam:'add', ask:'U', k:K.cm, conv:{role:'W', cv:CV.m},
+     gen:s => { s.W = rand([200,300,400]); s.T = rand([35,45,60,75]); s.U = s.W - s.T; },
+     text:'Eine Wäscheleine ist {W} lang. Mama schneidet {T} davon ab. An der Leine hängen {X}.', q:'Wie lang ist der Rest?',
+     x:{v:[12,20,24], f:v => `${v} Klammern`, why:'Wie viele Klammern an der Leine hängen, ändert nichts an ihrer Länge.'},
+     lab:{W:'ganze Leine', T:'abgeschnitten', U:'Rest'},
+     ans:'Der Rest ist {R} lang.', alt:'Mama schneidet {T} ab.'},
+    {id:'koffer', g:'wie schwer das Gepäck zusammen ist', fam:'add', ask:'W', k:K.kg, v:{T:[12,14,18], U:[5,6,7]},
+     text:'Der Koffer wiegt {T}. Der Rucksack wiegt {U}. Die Fahrt dauert {X}.', q:'Wie schwer ist das Gepäck zusammen?',
+     x:{v:[3,4,5], f:v => `${v} Stunden`, why:'Wie lange die Fahrt dauert, hat mit dem Gewicht nichts zu tun.'},
+     lab:{W:'Gepäck zusammen', T:'Koffer', U:'Rucksack'},
+     ans:'Das Gepäck wiegt zusammen {R}.', alt:'Der Koffer wiegt {T}.'},
+    {id:'hausaufgaben', g:'wie lange alle Hausaufgaben dauern', fam:'add', ask:'W', k:K.min, v:{T:[25,35,40], U:[15,20,30]},
+     text:'Tom rechnet {T} Mathe. Danach liest er {U}.', q:'Wie lange braucht er für alle Hausaufgaben?',
+     lab:{W:'Zeit zusammen', T:'Mathe', U:'Lesen'},
+     ans:'Tom braucht für alle Hausaufgaben {R}.', alt:'Für Mathe braucht Tom {T}.'},
+    {id:'stau', g:'wie lange sie ohne Stau fahren', fam:'add', ask:'U', k:K.min, conv:{role:'W', cv:CV.h},
+     gen:s => { s.W = rand([120,180]); s.T = rand([25,35,40,50]); s.U = s.W - s.T; },
+     text:'Die Fahrt zu Oma dauert {W}. Davon stehen sie {T} im Stau.', q:'Wie lange fahren sie ohne Stau?',
+     lab:{W:'ganze Fahrt', T:'Stau', U:'ohne Stau'},
+     ans:'Ohne Stau fahren sie {R}.', alt:'Im Stau stehen sie {T}.'},
+    {id:'kuchen', g:'wie viel Mehl noch fehlt', fam:'add', ask:'T', k:K.g,
+     gen:s => { s.W = rand([500,750,1000]); s.U = rand([200,250,300]); s.T = s.W - s.U; },
+     text:'Für einen Kuchen braucht Mia {W} Mehl. Sie hat schon {U} in die Schüssel gegeben. Der Kuchen backt {X} im Ofen.', q:'Wie viel Mehl fehlt noch?',
+     x:{v:[40,45,50], f:v => `${v} min`, why:'Wie lange der Kuchen backt, sagt nichts über das Mehl.'},
+     lab:{W:'Mehl für den Kuchen', T:'fehlt noch', U:'schon in der Schüssel'},
+     ans:'Es fehlen noch {R} Mehl.', alt:'In der Schüssel sind schon {U} Mehl.'},
+    {id:'sparschwein', g:'wie viel Geld übrig bleibt', fam:'add', ask:'U', k:K.eur,
+     gen:s => { s.W = rand([2000,2500,3000]); s.T = rand([899,1290,1450]); s.U = s.W - s.T; },
+     text:'Lisa hat {W} gespart. Sie kauft ein Buch für {T}.', q:'Wie viel Geld bleibt ihr?',
+     lab:{W:'gespart', T:'Buch', U:'bleibt übrig'},
+     ans:'Lisa bleiben {R}.', alt:'Das Buch kostet {T}.'},
+
+    {id:'groesse', g:'wie viel größer Ella ist', fam:'cmp', ask:'D', k:K.cm, v:{K:[128,132,135], D:[6,9,12,15]},
+     text:'Ella ist {G} groß. Ihr Bruder ist {K} groß.', q:'Wie viel größer ist Ella?',
+     lab:{G:'Ella', K:'Bruder', D:'wie viel größer'},
+     ans:'Ella ist {R} größer.', alt:'Ella ist {G} groß.'},
+    {id:'sprung', g:'wie viel weiter Paul springt', fam:'cmp', ask:'D', k:K.cm, conv:{role:'G', cv:CV.m},
+     gen:s => { s.G = rand([200,300]); s.D = rand([15,25,30,45]); s.K = s.G - s.D; },
+     text:'Paul springt {G} weit. Emma springt {K} weit.', q:'Wie viel weiter springt Paul?',
+     lab:{G:'Paul', K:'Emma', D:'wie viel weiter'},
+     ans:'Paul springt {R} weiter.', alt:'Paul springt {G} weit.'},
+    {id:'hund', g:'wie schwer Rex ist', fam:'cmp', ask:'G', k:K.kg, v:{K:[8,12,15], D:[5,7,9]},
+     text:'Bello wiegt {K}. Rex ist {D} schwerer als Bello.', q:'Wie schwer ist Rex?',
+     lab:{G:'Rex', K:'Bello', D:'wie viel schwerer'},
+     ans:'Rex wiegt {R}.', alt:'Rex ist {D} schwerer als Bello.'},
+    {id:'schulweg', g:'wie lange Kim mit dem Fahrrad braucht', fam:'cmp', ask:'K', k:K.min,
+     gen:s => { s.G = rand([25,30,35,40]); s.D = rand([5,10,15]); s.K = s.G - s.D; },
+     text:'Mit dem Bus braucht Kim {G} zur Schule. Mit dem Fahrrad ist sie {D} schneller.', q:'Wie lange braucht sie mit dem Fahrrad?',
+     lab:{G:'Bus', K:'Fahrrad', D:'wie viel schneller'},
+     ans:'Mit dem Fahrrad braucht Kim {R}.', alt:'Mit dem Bus braucht Kim {G}.'},
+    {id:'ball', g:'wie viel du in Laden B sparst', fam:'cmp', ask:'D', k:K.eur, v:{K:[999,1150,1290], D:[150,250,300]},
+     text:'In Laden A kostet ein Ball {G}. In Laden B kostet derselbe Ball {K}.', q:'Wie viel sparst du in Laden B?',
+     lab:{G:'Laden A', K:'Laden B', D:'gespart'},
+     ans:'In Laden B sparst du {R}.', alt:'In Laden B kostet der Ball {K}.'},
+    {id:'melone', g:'wie viel schwerer die Melone ist', fam:'cmp', ask:'D', k:K.g, conv:{role:'G', cv:CV.kg},
+     gen:s => { s.G = rand([2000,3000]); s.K = rand([900,1200,1500,1800]); s.D = s.G - s.K; },
+     text:'Eine Melone wiegt {G}. Eine Ananas wiegt {K}.', q:'Wie viel schwerer ist die Melone?',
+     lab:{G:'Melone', K:'Ananas', D:'wie viel schwerer'},
+     ans:'Die Melone ist {R} schwerer.', alt:'Die Ananas wiegt {K}.'},
   ];
-  const NAME = {W:'Das Ganze', P:'Ein Stück', N:'Anzahl'};
-  const PHRASE = {W:'das Ganze', P:'ein Stück', N:'die Anzahl'};
-  const ROUND = 9;
+  const ROUND = 10;
+
+  // ---------- operations per family and missing part ----------
+  // [a, op, b, flag]: flag 1 = right, 'rev' = right numbers in the wrong order
+  const OPTS = {
+    mul:{W:[['P','·','N',1],['P',':','N'],['N',':','P'],['P','+','N']],
+         P:[['W',':','N',1],['W','·','N'],['N',':','W','rev'],['W','−','N']],
+         N:[['W',':','P',1],['W','·','P'],['P',':','W','rev'],['W','−','P']]},
+    add:{W:[['T','+','U',1],['T','−','U'],['T','·','U'],['T',':','U']],
+         T:[['W','−','U',1],['W','+','U'],['U','−','W','rev'],['W',':','U']],
+         U:[['W','−','T',1],['W','+','T'],['T','−','W','rev'],['W',':','T']]},
+    cmp:{D:[['G','−','K',1],['G','+','K'],['K','−','G','rev'],['G',':','K']],
+         G:[['K','+','D',1],['K','−','D'],['D','−','K'],['K','·','D']],
+         K:[['G','−','D',1],['G','+','D'],['D','−','G','rev'],['G',':','D']]},
+  };
+  // Probe: ok = Umkehraufgabe (4th entry: the part it must give back), same = the same calculation again
+  const PROBE = {
+    mul:{W:{ok:['W',':','N','P'], same:['P','·','N'], wrong:['W','−','N']},
+         P:{ok:['P','·','N','W'], same:['W',':','N'], wrong:['P','+','N']},
+         N:{ok:['P','·','N','W'], same:['W',':','P'], wrong:['W','−','P']}},
+    add:{W:{ok:['W','−','U','T'], same:['T','+','U'], wrong:['W','+','U']},
+         T:{ok:['T','+','U','W'], same:['W','−','U'], wrong:['T','−','U']},
+         U:{ok:['U','+','T','W'], same:['W','−','T'], wrong:['W','+','T']}},
+    cmp:{D:{ok:['K','+','D','G'], same:['G','−','K'], wrong:['G','+','D']},
+         G:{ok:['G','−','D','K'], same:['K','+','D'], wrong:['G','+','K']},
+         K:{ok:['K','+','D','G'], same:['G','−','D'], wrong:['K','−','D']}},
+  };
 
   // ---------- round ----------
   let R = null, S = null;
-  function makeStory(t, P, N){ P = P ?? rand(t.P); N = N ?? rand(t.N); return {t, P, N, W:P * N}; }
+  function makeStory(t){
+    const s = {t};
+    if (t.gen) t.gen(s); else gen[t.fam](t.v, s);
+    if (t.x) s.X = rand(t.x.v);
+    return s;
+  }
+  function pickRound(){
+    for (let tries = 0; tries < 500; tries++){
+      const by = f => shuffle(T.filter(t => t.fam === f));
+      const pick = [...by('mul').slice(0, 4), ...by('add').slice(0, 3), ...by('cmp').slice(0, 2)];
+      pick.push(rand(T.filter(t => !pick.includes(t))));
+      const has = f => pick.filter(f).length;
+      const mulAsks = new Set(pick.filter(t => t.fam === 'mul').map(t => t.ask));
+      const addAsks = pick.filter(t => t.fam === 'add').map(t => t.ask);
+      if (mulAsks.size < 3 || !addAsks.includes('W') || addAsks.every(a => a === 'W')) continue;
+      if (['Geld', 'Länge', 'Gewicht', 'Zeit'].some(c => has(t => t.k.cat === c) < 2)) continue;
+      const mixed = has(t => t.conv), extra = has(t => t.x);
+      if (mixed < 2 || mixed > 4 || extra < 2 || extra > 4) continue;
+      // start with an easy one, then mix
+      const rest = shuffle(pick), first = Math.max(0, rest.findIndex(t => !t.conv && !t.x));
+      return [rest[first], ...rest.filter((t, i) => i !== first)];
+    }
+    return shuffle(T).slice(0, ROUND);
+  }
   function newRound(){
-    const byAsk = a => shuffle(T.filter(t => t.ask === a && t.id !== 'diesel'));
-    const list = [makeStory(T[0], 150, 10)];
-    const rest = [...byAsk('N').slice(0, 2), ...byAsk('P').slice(0, 3), ...byAsk('W').slice(0, 3)];
-    shuffle(rest).forEach(t => list.push(makeStory(t)));
-    R = {list, i:0, seen:0};
+    R = {list:pickRound().map(makeStory), i:0};
     start();
   }
+  const ST = {G:0, D:1, D2:2, U:3, C:4, A:5, A2:6, P:7, S:8, F:9};
   function start(){
     const st = R.list[R.i];
-    S = {...st, placed:{}, sel:null, step:1, opFirst:null};
+    S = {...st, placed:{}, cut:false, sel:null, selSlot:null, st:ST.G, opFirst:null, conv:false};
+    S.msg1 = 'Lies die Geschichte. Was ist gesucht? Tipp auf den Satz mit der Frage.';
     render();
   }
 
   // ---------- formatting ----------
-  const fv = (role, s = S) => role === 'N' ? s.t.nText(s.N) : s.t.k.f(s[role]);
-  const fill = (str, s = S) => str.replace(/\{([WPN])\}/g, (_, r) => fv(r, s));
-  const valFor = r => r === 'N' ? `${S.N}` : S.t.k.f(S[r]);
+  const fam = () => FAM[S.t.fam];
+  const isN = r => S.t.fam === 'mul' && r === 'N';
+  // as written in the story
+  const fv = (r, s = S) => r === 'X' ? s.t.x.f(s.X) : (s.t.fam === 'mul' && r === 'N') ? s.t.nText(s.N)
+    : (s.t.conv && s.t.conv.role === r) ? s.t.conv.cv.f(s[r]) : s.t.k.f(s[r]);
+  // for calculating (after "gleiche Einheit")
+  const rd = r => isN(r) ? `${S.N}` : S.t.k.f(S[r]);
+  const fill = (str, s = S) => str.replace(/\{([A-Z])\}/g, (_, r) => fv(r, s));
+  const ask = () => S.t.ask;
+  const given = () => fam().roles.filter(r => r !== ask());
+  const cOf = r => String(fam().roles.indexOf(r) + 1);
+  const slotVal = r => isN(r) ? `${S.N}` : (S.conv && S.t.conv && S.t.conv.role === r) ? `${fv(r)} = ${rd(r)}` : fv(r);
 
   function storyHTML(){
+    const st = S.st;
     const chip = r => {
-      const placed = S.placed[r];
-      return `<button type="button" class="chip${placed ? ' placed' : ''}${S.sel === r ? ' sel' : ''}" data-role="${r}"${placed ? ' disabled' : ''}>${fv(r)}</button>`;
+      if (st === ST.G) return `<span class="chip ro">${fv(r)}</span>`;
+      const done = r === 'X' ? S.cut : S.placed[r];
+      const cls = r === 'X' ? (S.cut ? ' cut' : '') : (done ? ' placed' : '');
+      const live = st === ST.D && !done;
+      return `<button type="button" class="chip${cls}${S.sel === r ? ' sel' : ''}" data-chip="${r}" data-c="${r === 'X' ? 'x' : cOf(r)}"${live ? '' : ' disabled'}>${fv(r)}</button>`;
     };
-    const sub = str => str.replace(/\{([WPN])\}/g, (_, r) => chip(r));
-    return `<p class="story">${sub(S.t.text)}<span class="q">${sub(S.t.q)}</span></p>`;
+    const sub = str => str.replace(/\{([A-Z])\}/g, (_, r) => chip(r));
+    const sents = [...(S.t.text.match(/[^.!?]+[.!?]+/g) || [S.t.text]).map(x => x.trim()), S.t.q];
+    const qi = sents.length - 1;
+    return `<p class="story">${sents.map((x, i) => {
+      if (st === ST.G) return `<button type="button" class="sent${S.badSent === i ? ' no' : ''}" data-sent="${i}">${sub(x)}</button>`;
+      return `<span class="${i === qi ? 'gesucht' : ''}">${sub(x)}</span>`;
+    }).join(' ')}</p>`;
   }
 
   function slotsHTML(){
-    return `<div class="slots">${['W','P','N'].map(r => {
-      const filled = S.placed[r], asked = S.step > 1 && r === S.t.ask;
-      return `<button type="button" class="slot${filled ? ' filled' : ''}${asked ? ' asked' : ''}${S.selSlot === r ? ' sel' : ''}" data-role="${r}">
-        <span class="s-name">${NAME[r]}</span><span class="s-sub">${S.t.lab[r]}</span>
-        <span class="s-val">${filled ? valFor(r) : asked ? '?' : '…'}</span></button>`;
-    }).join('')}</div>`;
+    const F = fam();
+    const cells = F.roles.map(r => {
+      const filled = S.placed[r], asked = r === ask();
+      return `<button type="button" class="slot${filled ? ' filled' : ''}${asked ? ' asked' : ''}${S.selSlot === r ? ' sel' : ''}" data-slot="${r}" data-c="${cOf(r)}">
+        <span class="s-name">${F.names[r]}</span><span class="s-sub">${S.t.lab[r]}</span>
+        <span class="s-val">${filled ? slotVal(r) : asked ? '?' : '…'}</span></button>`;
+    });
+    cells.push(`<button type="button" class="slot${S.cut ? ' filled' : ''}${S.selSlot === 'X' ? ' sel' : ''}" data-slot="X" data-c="x">
+      <span class="s-name">Nicht wichtig</span><span class="s-sub">brauchst du nicht</span>
+      <span class="s-val">${S.cut ? fv('X') : '…'}</span></button>`);
+    return `<div class="slots">${cells.join('')}</div>`;
   }
 
   function modelHTML(){
-    const ask = S.t.ask, n = S.N;
-    const top = ask === 'W' ? `<div class="brace top q"><span>? das Ganze</span><div class="ln"></div></div>`
-                            : `<div class="brace top"><span>${fv('W')}</span><div class="ln"></div></div>`;
-    let pcs = '';
-    if (ask === 'N'){
-      const shown = Math.min(2, n - 1);
-      for (let i = 0; i < shown; i++) pcs += `<div class="pc" style="animation-delay:${i * 150}ms">${fv('P')}</div>`;
-      pcs += `<div class="pc rest" style="--rest:${n - shown}">? Stücke</div>`;
-    } else {
-      const label = ask === 'P' ? '?' : fv('P');
-      const showLabel = n <= 10;
-      for (let i = 0; i < n; i++)
-        pcs += `<div class="pc${ask === 'P' ? ' q' : ''}" style="animation-delay:${reduce ? 0 : i * Math.min(120, 900 / n)}ms">${showLabel || i === 0 ? label : ''}</div>`;
+    const a = ask(), f = S.t.fam;
+    if (f === 'mul'){
+      const n = S.N;
+      const top = a === 'W' ? `<div class="brace top q"><span>? das Ganze</span><div class="ln"></div></div>`
+                            : `<div class="brace top"><span>${rd('W')}</span><div class="ln"></div></div>`;
+      let pcs = '';
+      if (a === 'N'){
+        const shown = Math.min(2, n - 1);
+        for (let i = 0; i < shown; i++) pcs += `<div class="pc" style="animation-delay:${i * 150}ms">${rd('P')}</div>`;
+        pcs += `<div class="pc rest" style="--rest:${n - shown}">? Stücke</div>`;
+      } else {
+        const label = a === 'P' ? '?' : rd('P');
+        for (let i = 0; i < n; i++)
+          pcs += `<div class="pc${a === 'P' ? ' q' : ''}" style="animation-delay:${reduce ? 0 : i * Math.min(120, 900 / n)}ms">${n <= 10 || i === 0 ? label : ''}</div>`;
+      }
+      const bottom = a === 'N'
+        ? `<div class="brace bottom q"><div class="ln"></div><span>Wie oft passt ${rd('P')} hinein?</span></div>`
+        : `<div class="brace bottom"><div class="ln"></div><span>${S.N} ${S.t.nWord}</span></div>`;
+      const note = a === 'N' ? 'Du kennst das Ganze und ein Stück. Gesucht ist, wie viele Stücke hineinpassen.'
+                 : a === 'P' ? 'Du kennst das Ganze und die Anzahl. Gesucht ist, wie groß ein Stück ist.'
+                 : 'Du kennst ein Stück und die Anzahl. Gesucht ist das Ganze.';
+      return `<div class="model">${top}<div class="mbar">${pcs}</div>${bottom}</div><p class="model-note">${note}</p>`;
     }
-    const bottom = ask === 'N'
-      ? `<div class="brace bottom q"><div class="ln"></div><span>Wie oft passt ${fv('P')} hinein?</span></div>`
-      : `<div class="brace bottom"><div class="ln"></div><span>${S.N} ${S.t.nWord}</span></div>`;
-    const note = ask === 'N' ? `Du kennst das Ganze und ein Stück. Gesucht ist, wie viele Stücke hineinpassen.`
-               : ask === 'P' ? `Du kennst das Ganze und die Anzahl. Gesucht ist, wie groß ein Stück ist.`
-               : `Du kennst ein Stück und die Anzahl. Gesucht ist das Ganze.`;
-    return `<div class="model">${top}<div class="mbar">${pcs}</div>${bottom}</div><p class="model-note">${note}</p>`;
+    const lab = r => r === a ? '?' : rd(r);
+    if (f === 'add'){
+      const top = a === 'W' ? `<div class="brace top q"><span>? das Ganze</span><div class="ln"></div></div>`
+                            : `<div class="brace top"><span>${rd('W')} (${S.t.lab.W})</span><div class="ln"></div></div>`;
+      const seg = r => `<div class="pc${r === a ? ' gapq' : ''}" style="flex-grow:${S[r]}">${lab(r)}</div>`;
+      const note = a === 'W' ? 'Du kennst beide Teile. Zusammen ergeben sie das Ganze.'
+                 : 'Du kennst das Ganze und einen Teil. Gesucht ist der andere Teil: der Rest.';
+      return `<div class="model">${top}<div class="mbar">${seg('T')}${seg('U')}</div>
+        <div class="brace bottom"><div class="ln" style="opacity:0"></div><span style="color:var(--ink-soft)">${S.t.lab.T} | ${S.t.lab.U}</span></div></div><p class="model-note">${note}</p>`;
+    }
+    // cmp
+    const note = a === 'D' ? 'Zwei Mengen nebeneinander. Gesucht ist der Unterschied: der Abstand zwischen ihnen.'
+               : a === 'G' ? 'Du kennst die kleinere Menge und den Unterschied. Gesucht ist die größere.'
+               : 'Du kennst die größere Menge und den Unterschied. Gesucht ist die kleinere.';
+    return `<div class="model cmpbars">
+      <span class="lab">${S.t.lab.G}: ${lab('G')}</span><div class="mbar"><div class="pc${a === 'G' ? ' q' : ''}" style="flex-grow:1">${lab('G')}</div></div>
+      <span class="lab">${S.t.lab.K}: ${lab('K')}</span><div class="mbar" style="border-color:transparent; background:transparent"><div class="pc${a === 'K' ? ' q' : ''}" style="flex-grow:${S.K}; border:2px solid var(--piece-line); border-radius:8px 0 0 8px">${lab('K')}</div><div class="pc gapq" style="flex-grow:${S.D}; border:2px dashed var(--rn); border-radius:0 8px 8px 0">${a === 'D' ? '?' : rd('D')}</div></div>
+      </div><p class="model-note">${note}</p>`;
   }
 
-  function options(){
-    const W = fv('W'), P = fv('P'), N = `${S.N}`, ask = S.t.ask;
-    if (ask === 'N') return [{t:`${W} : ${P}`, ok:true}, {t:`${W} · ${P}`, why:'op'}, {t:`${P} : ${W}`, why:'rev'}, {t:`${W} − ${P}`, why:'op'}];
-    if (ask === 'P') return [{t:`${W} : ${N}`, ok:true}, {t:`${W} · ${N}`, why:'op'}, {t:`${N} : ${W}`, why:'rev'}, {t:`${W} − ${N}`, why:'op'}];
-    return [{t:`${P} · ${N}`, ok:true}, {t:`${P} : ${N}`, why:'op'}, {t:`${N} : ${P}`, why:'op'}, {t:`${P} + ${N}`, why:'op'}];
-  }
+  const calcText = o => `${rd(o[0])} ${o[1]} ${rd(o[2])}`;
+  const rightOp = () => OPTS[S.t.fam][ask()].find(o => o[3] === 1);
   function reason(){
-    const ask = S.t.ask;
-    if (ask === 'N') return `Du suchst, wie oft ${fv('P')} in ${fv('W')} passt. Das ist <b>geteilt</b>: Ganzes : ein Stück.`;
-    if (ask === 'P') return `Du verteilst ${fv('W')} gerecht auf ${S.N} ${S.t.nWord}. Das ist <b>geteilt</b>: Ganzes : Anzahl.`;
-    return `Du nimmst ${S.N}-mal ${fv('P')}. Das ist <b>mal</b>: ein Stück · Anzahl.`;
+    const a = ask(), f = S.t.fam;
+    if (f === 'mul'){
+      if (a === 'N') return `Du suchst, wie oft ${rd('P')} in ${rd('W')} passt. Das ist <b>geteilt</b>: Ganzes : ein Stück.`;
+      if (a === 'P') return `Du verteilst ${rd('W')} gerecht auf ${S.N} ${S.t.nWord}. Das ist <b>geteilt</b>: Ganzes : Anzahl.`;
+      return `Du nimmst ${S.N}-mal ${rd('P')}. Das ist <b>mal</b>: ein Stück · Anzahl.`;
+    }
+    if (f === 'add'){
+      if (a === 'W') return `Zwei Teile kommen zusammen. Das ist <b>plus</b>: Teil + Teil.`;
+      return `Vom Ganzen geht ein Teil weg. Übrig bleibt der andere Teil. Das ist <b>minus</b>: Ganzes − Teil.`;
+    }
+    if (a === 'D') return `Du suchst den Abstand zwischen ${rd('G')} und ${rd('K')}. Das ist <b>minus</b>: mehr − weniger.`;
+    if (a === 'G') return `Zur kleineren Menge kommt der Unterschied dazu. Das ist <b>plus</b>: weniger + Unterschied.`;
+    return `Von der größeren Menge nimmst du den Unterschied weg. Das ist <b>minus</b>: mehr − Unterschied.`;
   }
 
   const stripPairs = (a, b) => { while (a % 10 === 0 && b % 10 === 0){ a /= 10; b /= 10; } return [a, b]; };
   function tipText(){
-    const ask = S.t.ask, k = S.t.k;
-    if (ask === 'N'){
-      const [a, b] = stripPairs(S.W, S.P);
-      const cents = k.money ? `${fv('W')} sind ${S.W} Cent, ${fv('P')} sind ${S.P} Cent. ` : '';
-      return `${cents}Rechne <b>${S.W} : ${S.P}</b>.${a !== S.W ? ` Nullen-Paare streichen: <b>${a} : ${b}</b>.` : ''} Wie oft passt ${b} in ${a}?`;
+    const a = ask(), k = S.t.k;
+    if (S.t.fam === 'mul'){
+      if (a === 'N'){
+        const [x, y] = stripPairs(S.W, S.P);
+        const cents = k.eur ? `${rd('W')} sind ${S.W} Cent, ${rd('P')} sind ${S.P} Cent. ` : '';
+        return `${cents}Rechne <b>${S.W} : ${S.P}</b>.${x !== S.W ? ` Nullen-Paare streichen: <b>${x} : ${y}</b>.` : ''} Wie oft passt ${y} in ${x}?`;
+      }
+      if (a === 'P') return k.eur ? `${rd('W')} sind ${S.W} Cent. Rechne <b>${S.W} Cent : ${S.N}</b>. Welche Zahl mal ${S.N} ergibt ${S.W}?`
+                                  : `Rechne <b>${S.W} : ${S.N}</b>. Welche Zahl mal ${S.N} ergibt ${S.W}?`;
+      return (k.eur ? `${rd('P')} sind ${S.P} Cent. Rechne <b>${S.P} Cent · ${S.N}</b> und mach daraus wieder Euro.` : `Rechne <b>${S.P} · ${S.N}</b>.`)
+        + (k === K.min && S.W >= 60 ? ' 60 min sind 1 h.' : '');
     }
-    if (ask === 'P'){
-      return k.money ? `${fv('W')} sind ${S.W} Cent. Rechne <b>${S.W} Cent : ${S.N}</b>. Welche Zahl mal ${S.N} ergibt ${S.W}?`
-                     : `Rechne <b>${S.W} : ${S.N}</b>. Welche Zahl mal ${S.N} ergibt ${S.W}?`;
-    }
-    return k.money ? `${fv('P')} sind ${S.P} Cent. Rechne <b>${S.P} Cent · ${S.N}</b> und mach daraus wieder Euro.`
-                   : `Rechne <b>${S.P} · ${S.N}</b>.`;
+    const [x, op, y] = rightOp();
+    let t = k.eur ? `${rd(x)} sind ${S[x]} Cent, ${rd(y)} sind ${S[y]} Cent. Rechne <b>${S[x]} ${op} ${S[y]}</b> in Cent und mach daraus wieder Euro.`
+                  : `Rechne <b>${S[x]} ${op} ${S[y]}</b>.`;
+    if (op === '−') t += ` Tipp: Zähl vom Kleineren zum Größeren hoch, wie beim <a href="abstand.html">Abstand</a>.`;
+    if (k === K.min && S[ask()] >= 60) t += ' 60 min sind 1 h.';
+    return t;
   }
-  const answerUnit = () => S.t.ask === 'N' ? S.t.nWord : S.t.k.unit;
-  const answerValue = () => S[S.t.ask];
-  const answerText = () => S.t.ask === 'N' ? `${S.N} ${S.t.nWord}` : S.t.k.f(answerValue());
+  const answerUnit = () => isN(ask()) ? S.t.nWord : S.t.k.unit;
+  const answerValue = () => S[ask()];
+  const answerText = () => isN(ask()) ? `${S.N} ${S.t.nWord}` : (S.t.k.nice || S.t.k.f)(answerValue());
+  const notedText = () => `${calcText(rightOp())} = ${isN(ask()) ? `${S.N}` : rd(ask())}`;
+  function badText(){
+    const v = answerValue(), k = S.t.k;
+    if (isN(ask())) return `${v} ${k.unit}`;
+    if (k.items) return `${v} ${S.t.nWord}`;
+    return k.bad(v);
+  }
   function parseAnswer(str){
-    if (S.t.ask !== 'N' && S.t.k.money){
+    if (!isN(ask()) && S.t.k.eur){
       const x = parseFloat(str.replace(/[€\s]/g, '').replace(',', '.'));
       return isNaN(x) ? NaN : Math.round(x * 100);
     }
-    return parseInt(str.replace(/\D/g, ''), 10);
-  }
-  function probe(){
-    const ask = S.t.ask;
-    if (ask === 'W') return `Probe: ${fv('W')} : ${S.N} = ${fv('P')} ✓`;
-    return `Probe: ${fv('P')} · ${S.N} = ${fv('W')} ✓`;
+    const d = str.replace(/\D/g, '');
+    return d ? parseInt(d, 10) : NaN;
   }
 
   // ---------- render ----------
-  const STEPS = ['Zahlen einordnen', 'Bild ansehen', 'Rechnung wählen', 'Ausrechnen'];
-  function render(msg, cls){
-    const body = $('#body');
-    const stepIdx = S.step === 1 ? 0 : S.step === 2 ? 2 : 3;
-    let h = `<ol class="steps">${STEPS.map((s, i) => `<li class="${i < stepIdx ? 'done' : i === stepIdx || (i === 1 && S.step === 2) ? 'now' : ''}">${i + 1} ${s}</li>`).join('')}</ol>`;
+  const TEACH = ['Verstehen der Aufgabe', 'Rechenweg durchführen und notieren', 'Rückschau und Antwort'];
+  const bigStep = () => S.st <= ST.D2 ? 0 : S.st <= ST.A2 ? 1 : 2;
+  function render(){
+    const st = S.st, F = fam();
+    const b = bigStep();
+    let h = `<ol class="steps3">${TEACH.map((s, i) => `<li class="${i < b || st === ST.F ? 'done' : i === b ? 'now' : ''}">${i + 1} ${s}</li>`).join('')}</ol>`;
     h += storyHTML();
-    h += `<p class="say ${cls || ''}" id="say" aria-live="polite">${msg ?? defaultSay()}</p>`;
-    h += slotsHTML();
-    if (S.step >= 2){
-      h += `<div class="stage">${modelHTML()}</div>`;
-      h += `<div class="stage"><h3>Welche Rechnung passt?</h3><div class="ops" id="ops">${(S.ops || []).map((o, i) =>
-        `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-i="${i}"${S.step > 2 ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>
-        <p class="say" id="opsay">${S.opMsg || ''}</p>${S.showTri && S.step === 2 ? triHint() : ''}</div>`;
+
+    // 1 Verstehen
+    const gegeben = given().every(r => S.placed[r]);
+    const wichtigOk = st >= ST.D2;
+    h += `<div class="block" id="b1"><h3><span class="bn">1</span>Verstehen der Aufgabe</h3>
+      <ul class="checks">
+        <li class="${st > ST.G ? 'ok' : 'now'}">Was ist gesucht? <span>${st > ST.G ? `→ ${S.t.g}` : ''}</span></li>
+        <li class="${gegeben ? 'ok' : st === ST.D ? 'now' : ''}">Was ist gegeben? <span>${gegeben ? given().map(r => fv(r)).join(' und ') : ''}</span></li>
+        <li class="${wichtigOk ? 'ok' : st === ST.D ? 'now' : ''}">Was ist wichtig? <span>${wichtigOk ? (S.t.x ? `${fv('X')} brauchst du nicht.` : 'Alle Zahlen sind wichtig.') : ''}</span></li>
+      </ul>
+      <p class="say ${S.cls1 || ''}" id="say" aria-live="polite">${S.msg1 || ''}</p>`;
+    if (st >= ST.D) h += slotsHTML();
+    if (st <= ST.D) h += `<div class="controls"><button class="btn ghost" id="show1" type="button">Zeig's mir</button></div>`;
+    if (st === ST.D2) h += `<div class="controls"><button class="btn nudge" id="go2" type="button">Weiter: 2 Rechenweg</button></div>`;
+    h += `</div>`;
+
+    // 2 Rechenweg
+    if (st >= ST.U){
+      h += `<div class="block" id="b2"><h3><span class="bn">2</span>Rechenweg durchführen und notieren</h3>`;
+      const cv = S.t.conv;
+      if (cv){
+        const v = S[cv.role], c = cv.cv, unit = S.t.k.unit;
+        h += `<div class="sub"><h4>Erst gleiche Einheit!</h4>
+          <p>${fv(cv.role)} und ${fv(given().find(r => r !== cv.role) || ask())} haben verschiedene Einheiten. Rechne alles in ${unit} um. Mehr dazu bei <a href="${c.link}">${c.page}</a>.</p>`;
+        if (st === ST.U){
+          h += `<p class="conv">${c.f(v)} = ? ${unit}</p><div class="ops three keep">${S.convOpts.map(o =>
+            `<button type="button" class="op${S.convWrong && S.convWrong.includes(o) ? ' wrong' : ''}" data-conv="${o}"${S.convWrong && S.convWrong.includes(o) ? ' disabled' : ''}>${o} ${unit}</button>`).join('')}</div>`;
+        } else h += `<p class="noted">${c.f(v)} = ${rd(cv.role)} ✓</p>`;
+        h += `<p class="say ${S.uCls || ''}">${S.uMsg || ''}</p></div>`;
+      }
+      if (st >= ST.C){
+        h += `<div class="stage">${modelHTML()}</div>`;
+        h += `<div class="sub"><h4>Welche Rechnung passt?</h4><div class="ops" id="ops">${S.ops.map((o, i) =>
+          `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-op="${i}"${st > ST.C || o.state === 'wrong' ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>
+          <p class="say" id="opsay">${S.opMsg || ''}</p>${S.showTri && st === ST.C && S.t.fam === 'mul' ? triHint() : ''}</div>`;
+      }
+      if (st >= ST.A){
+        h += `<div class="sub"><h4>Ausrechnen und notieren</h4>`;
+        if (st === ST.A){
+          h += `<div class="calc"><span>${calcText(rightOp())} =</span><input id="ain" inputmode="decimal" autocomplete="off" aria-label="Ergebnis"><span class="unit">${answerUnit()}</span></div>
+            <p class="tip" id="tip"${S.showTip ? '' : ' hidden'}>${tipText()}</p>
+            <div class="controls"><button class="btn" id="acheck" type="button">Prüfen</button><button class="btn ghost" id="atip" type="button">Tipp</button></div>`;
+        } else h += `<span class="note-label">Notiert</span><p class="noted">${notedText()}</p>`;
+        h += `<p class="say ${S.aCls || ''}" id="asay">${S.aMsg || ''}</p>`;
+        if (st === ST.A2) h += `<div class="controls"><button class="btn nudge" id="go3" type="button">Weiter: 3 Rückschau</button></div>`;
+        h += `</div>`;
+      }
+      h += `</div>`;
     }
-    if (S.step >= 3){
-      const correct = S.ops.find(o => o.ok).t;
-      h += `<div class="stage"><h3>Ausrechnen</h3>
-        <div class="calc"><span>${correct} =</span><input id="ain" inputmode="decimal" autocomplete="off" aria-label="Ergebnis"${S.step === 4 ? ` disabled value="${S.lastInput || ''}"` : ''}><span class="unit">${answerUnit()}</span></div>
-        <p class="tip" id="tip"${S.showTip ? '' : ' hidden'}>${tipText()}</p>
-        ${S.step === 3 ? `<div class="controls"><button class="btn" id="acheck" type="button">Prüfen</button><button class="btn ghost" id="atip" type="button">Tipp</button></div>` : ''}
-        <p class="say ${S.aCls || ''}" id="asay">${S.aMsg || ''}</p></div>`;
+
+    // 3 Rückschau und Antwort
+    if (st >= ST.P){
+      h += `<div class="block" id="b3"><h3><span class="bn">3</span>Rückschau und Antwort</h3>
+        <div class="sub"><h4>Ergebnis überprüfen: Kann das sein?</h4><p>Mach die Probe. Welche Rechnung prüft dein Ergebnis?</p>
+        <div class="ops three">${S.probe.map((o, i) =>
+          `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-probe="${i}"${st > ST.P || o.state === 'wrong' ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>
+        <p class="say ${S.pCls || ''}">${S.pMsg || ''}</p></div>`;
+      if (st >= ST.S){
+        h += `<div class="sub"><h4>Antwortsatz formulieren</h4><p>Welcher Satz beantwortet die Frage?</p>
+          <div class="ops one">${S.sents.map((o, i) =>
+            `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-ans="${i}"${st > ST.S || o.state === 'wrong' ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>
+          <p class="say ${S.sCls || ''}">${S.sMsg || ''}</p></div>`;
+      }
+      if (st === ST.F) h += `<div class="controls"><button class="btn" id="next" type="button">${R.i + 1 < R.list.length ? 'Nächste Geschichte' : 'Fertig'}</button></div>`;
+      h += `</div>`;
     }
-    if (S.step === 4){
-      h += `<div class="stage"><p class="answer">${S.t.ans.replace('{A}', answerText())}</p><p class="probe">${probe()}</p>
-        <div class="controls"><button class="btn" id="next" type="button">${R.i + 1 < R.list.length ? 'Nächste Geschichte' : 'Fertig'}</button></div></div>`;
-    }
-    body.innerHTML = h;
-    wire();
+    $('#body').innerHTML = h;
     top();
-  }
-  function defaultSay(){
-    if (S.step === 1){
-      const left = ['W','P','N'].filter(r => r !== S.t.ask && !S.placed[r]).length;
-      if (S.sel) return `Wohin gehört <b>${fv(S.sel)}</b>? Tipp auf das passende Feld unten.`;
-      return left === 2 ? `Tipp eine blaue Zahl in der Geschichte an. Dann tipp auf das Feld unten, wohin sie gehört.` : `Gut! Jetzt die andere Zahl.`;
-    }
-    return `Gesucht ist <b>${PHRASE[S.t.ask]}</b>: ${S.t.lab[S.t.ask]}.`;
   }
   function top(){
     $('#pos').textContent = `Geschichte ${R.i + 1} von ${R.list.length}`;
     $('#score').textContent = `Rechnung sofort erkannt: ${R.list.slice(0, R.i + (S && S.opFirst !== null ? 1 : 0)).filter(x => x.firstOk).length}`;
-    $('#pbar').style.width = `${(R.i + (S && S.step === 4 ? 1 : 0)) / R.list.length * 100}%`;
+    $('#pbar').style.width = `${(R.i + (S && S.st === ST.F ? 1 : 0)) / R.list.length * 100}%`;
+  }
+  const scrollTo = id => { const el = $(id); if (el && el.scrollIntoView) el.scrollIntoView({block:'start', behavior:reduce ? 'auto' : 'smooth'}); };
+
+  // ---------- step 1 ----------
+  function hintFor(r){
+    if (S.t.hint && S.t.hint[r]) return fill(S.t.hint[r]);
+    return `${fv(r)} gehört zu „${fam().names[r]}“ (${S.t.lab[r]}).`;
+  }
+  function checkD(){
+    if (!given().every(r => S.placed[r]) || (S.t.x && !S.cut)) return;
+    S.st = ST.D2; S.sel = S.selSlot = null; S.cls1 = 'ok';
+    S.msg1 = `Gesucht ist, <b>${S.t.g}</b>. Gegeben: ${given().map(r => `<b>${fv(r)}</b>`).join(' und ')}.` +
+      (S.t.x ? ` <b>${fv('X')}</b> ist nicht wichtig.` : ' Alle Zahlen sind wichtig.');
+  }
+  function place(num, box){
+    S.sel = null; S.selSlot = null;
+    if (num === box){
+      if (num === 'X'){ S.cut = true; S.msg1 = `Richtig, die brauchst du nicht. ${S.t.x.why}`; }
+      else { S.placed[num] = true; S.msg1 = `Gut! ${fv(num)}: ${S.t.lab[num]}.`; }
+      S.cls1 = '';
+      checkD(); render(); return;
+    }
+    S.cls1 = 'no';
+    if (num === 'X') S.msg1 = `Brauchst du ${fv('X')} für die Frage? ${S.t.x.why} Leg die Zahl zu „Nicht wichtig“.`;
+    else if (box === 'X') S.msg1 = `Doch, ${fv(num)} brauchst du. ${hintFor(num)}`;
+    else S.msg1 = `Nicht ganz. ${hintFor(num)}`;
+    render();
+    const el = document.querySelector(`.slot[data-slot="${box}"]`); if (el) el.classList.add('shake');
+  }
+  function show1(){
+    if (S.st === ST.G){ S.st = ST.D; S.cls1 = ''; S.msg1 = `Die Frage steht am Ende und hat ein Fragezeichen. Gesucht ist, <b>${S.t.g}</b>. Jetzt ordne die Zahlen ein.`; render(); return; }
+    const r = given().find(x => !S.placed[x]);
+    if (r){ S.placed[r] = true; S.cls1 = ''; S.msg1 = `${fv(r)} ist ${S.t.lab[r]}. Das gehört zu „${fam().names[r]}“.`; }
+    else if (S.t.x && !S.cut){ S.cut = true; S.cls1 = ''; S.msg1 = `${fv('X')} brauchst du nicht. ${S.t.x.why}`; }
+    S.sel = S.selSlot = null;
+    checkD(); render();
   }
 
-  function wire(){
-    // Either order works: number first, then box, or box first, then number.
-    function place(num, box){
-      S.sel = null; S.selSlot = null;
-      if (num === box){
-        S.placed[box] = true;
-        const need = ['W','P','N'].filter(x => x !== S.t.ask);
-        if (need.every(x => S.placed[x])){ S.step = 2; S.ops = shuffle(options()); }
-        render();
-      } else {
-        render(`Nicht ganz. ${fill(S.t.hint[num])}`, 'no');
-        const el = document.querySelector(`.slot[data-role="${box}"]`); if (el) el.classList.add('shake');
-      }
+  // ---------- step 2 and 3 ----------
+  function toCalc(){
+    S.st = ST.C;
+    S.ops = shuffle(OPTS[S.t.fam][ask()].map(o => ({t:calcText(o), ok:o[3] === 1, rev:o[3] === 'rev'})));
+  }
+  function toProbe(){
+    S.st = ST.P;
+    const p = PROBE[S.t.fam][ask()];
+    S.probe = shuffle([{t:calcText(p.ok), ok:true, back:p.ok[3]}, {t:calcText(p.same), why:'same'}, {t:calcText(p.wrong), why:'wrong'}]);
+  }
+  function toSent(){
+    S.st = ST.S;
+    S.sents = shuffle([
+      {t:S.t.ans.replace('{R}', answerText()), ok:true},
+      {t:S.t.ans.replace('{R}', badText()), why:'unit'},
+      {t:fill(S.t.alt), why:'other'},
+    ]);
+  }
+  function checkAnswer(){
+    const ain = $('#ain'), raw = ain.value.trim(), v = parseAnswer(raw);
+    if (isNaN(v)){ S.aMsg = 'Schreib zuerst dein Ergebnis ins Kästchen.'; S.aCls = 'no'; render(); return; }
+    if (v === answerValue()){
+      S.st = ST.A2; S.aMsg = 'Richtig! So schreibst du die Rechnung auf.'; S.aCls = 'ok';
+      render(); const g = $('#go3'); if (g) g.focus({preventScroll:true}); return;
     }
-    document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
-      if (S.step !== 1) return;
-      const r = c.dataset.role;
+    const a = ask(), k = S.t.k;
+    let p = '';
+    if (S.t.fam === 'mul'){
+      if (a === 'N') p = `Probe: ${rd('P')} · ${v} = ${k.f(v * S.P)}, nicht ${rd('W')}.`;
+      else if (a === 'P') p = `Probe: ${k.f(v)} · ${S.N} = ${k.f(v * S.N)}, nicht ${rd('W')}.`;
+      else p = `Probe: ${k.f(v)} : ${S.N} ist nicht ${rd('P')}.`;
+    } else if (k.eur && v === answerValue() * 100) p = 'Achtung: Hast du Cent und Euro verwechselt?';
+    S.aMsg = `Noch nicht. ${p} Tipp auf „Tipp“, wenn du Hilfe brauchst.`; S.aCls = 'no';
+    render(); const ni = $('#ain'); if (ni){ ni.value = raw; ni.select(); }
+  }
+  function finishStory(){
+    S.st = ST.F; chime();
+    render(); const nx = $('#next'); if (nx) nx.focus({preventScroll:true});
+  }
+
+  // ---------- events (one listener for the whole trainer) ----------
+  $('#body').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t || t.disabled) return;
+    const d = t.dataset;
+    if (d.sent !== undefined && S.st === ST.G){
+      const qi = (S.t.text.match(/[^.!?]+[.!?]+/g) || [S.t.text]).length;
+      if (+d.sent === qi){
+        S.st = ST.D; S.badSent = null; S.cls1 = '';
+        S.msg1 = `Genau, das ist die Frage. Gesucht ist, <b>${S.t.g}</b>. Jetzt ordne die Zahlen ein: Tipp eine Zahl an und dann das passende Feld.`;
+      } else { S.badSent = +d.sent; S.cls1 = 'no'; S.msg1 = 'Das ist eine Information, aber keine Frage. Such den Satz mit dem Fragezeichen.'; }
+      render(); return;
+    }
+    if (d.chip && S.st === ST.D){
+      const r = d.chip;
       if (S.selSlot){ place(r, S.selSlot); return; }
-      S.sel = S.sel === r ? null : r; render();
-    }));
-    document.querySelectorAll('.slot').forEach(sl => sl.addEventListener('click', () => {
-      if (S.step !== 1) return;
-      const r = sl.dataset.role;
-      if (S.placed[r]) return;
+      S.sel = S.sel === r ? null : r; S.cls1 = '';
+      S.msg1 = S.sel ? `Wohin gehört <b>${fv(r)}</b>? Tipp auf das passende Feld.` : S.msg1;
+      render(); return;
+    }
+    if (d.slot && S.st === ST.D){
+      const r = d.slot;
+      if (r !== 'X' && S.placed[r]) return;
+      if (r === 'X' && S.cut) return;
       if (S.sel){ place(S.sel, r); return; }
-      if (r === S.t.ask){ render(`Dazu steht keine Zahl in der Geschichte. Genau das wird gefragt! Ordne erst die anderen zwei Zahlen ein.`, 'no'); return; }
-      S.selSlot = S.selSlot === r ? null : r;
-      render(S.selSlot ? `Welche Zahl aus der Geschichte ist <b>${PHRASE[r]}</b> (${S.t.lab[r]})? Tipp sie oben an.` : undefined);
-    }));
-    document.querySelectorAll('.op').forEach(b => b.addEventListener('click', () => {
-      if (S.step !== 2) return;
-      const o = S.ops[+b.dataset.i];
-      if (S.opFirst === null){ S.opFirst = !!o.ok; R.list[R.i].firstOk = !!o.ok; }
+      if (r === ask()){ S.cls1 = 'no'; S.msg1 = 'Dazu steht keine Zahl in der Geschichte. Genau das wird gefragt!'; render(); return; }
+      S.selSlot = S.selSlot === r ? null : r; S.cls1 = '';
+      S.msg1 = S.selSlot ? (r === 'X' ? 'Welche Zahl brauchst du nicht? Tipp sie oben an.' : `Welche Zahl ist <b>${S.t.lab[r]}</b>? Tipp sie oben an.`) : S.msg1;
+      render(); return;
+    }
+    if (t.id === 'show1'){ show1(); return; }
+    if (t.id === 'go2'){
+      if (S.t.conv){
+        const v = S[S.t.conv.role];
+        S.st = ST.U; S.uMsg = '';
+        S.convOpts = shuffle(S.t.conv.cv.factor === 60 ? [v / 60 * 100, v, v / 6] : [v / 10, v, v * 10]);
+      } else toCalc();
+      render(); scrollTo('#b2'); return;
+    }
+    if (d.conv !== undefined && S.st === ST.U){
+      const v = +d.conv, cv = S.t.conv, c = cv.cv, unit = S.t.k.unit;
+      if (v === S[cv.role]){ S.conv = true; S.uMsg = `Richtig: 1 ${c.big} = ${c.factor} ${unit}. Jetzt haben beide Zahlen dieselbe Einheit.`; S.uCls = 'ok'; toCalc(); }
+      else {
+        S.convWrong = [...(S.convWrong || []), v]; S.uCls = 'no';
+        S.uMsg = c.factor === 60 ? `Achtung: 1 h hat <b>60 min</b>, nicht 100. Also ist ${c.f(S[cv.role])} = ? min.`
+                                 : `Denk daran: 1 ${c.big} = ${c.factor} ${unit}.`;
+      }
+      render(); return;
+    }
+    if (d.op !== undefined && S.st === ST.C){
+      const o = S.ops[+d.op];
+      if (S.opFirst === null){ S.opFirst = o.ok; R.list[R.i].firstOk = o.ok; }
       if (o.ok){
-        o.state = 'right'; S.opMsg = `Genau! ${reason()}`; S.step = 3;
+        o.state = 'right'; S.opMsg = `Genau! ${reason()}`; S.st = ST.A;
         render(); const ain = $('#ain'); if (ain) ain.focus({preventScroll:true});
       } else {
         o.state = 'wrong';
-        S.opMsg = o.why === 'rev' ? `Fast! Beim Teilen steht das Ganze vorne. ${reason()}` : `Noch nicht. ${reason()}`;
-        S.showTri = true;
-        render();
+        S.opMsg = o.rev ? `Fast! ${S.t.fam === 'mul' ? 'Beim Teilen' : 'Beim Minus'} steht das Größere vorne. ${reason()}` : `Noch nicht. ${reason()}`;
+        S.showTri = true; render();
       }
-    }));
-    const ac = $('#acheck');
-    if (ac){
-      const ain = $('#ain');
-      ac.addEventListener('click', checkAnswer);
-      ain.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
-      $('#atip').addEventListener('click', () => { S.showTip = true; $('#tip').hidden = false; });
+      return;
     }
-    const nx = $('#next');
-    if (nx) nx.addEventListener('click', () => { R.i++; R.i < R.list.length ? start() : finish(); window.scrollTo({top:$('.trainer').offsetTop - 12, behavior: reduce ? 'auto' : 'smooth'}); });
-  }
-
-  function checkAnswer(){
-    const ain = $('#ain'), raw = ain.value.trim();
-    const v = parseAnswer(raw);
-    if (isNaN(v)){ S.aMsg = 'Schreib zuerst dein Ergebnis ins Kästchen.'; S.aCls = 'no'; $('#asay').textContent = S.aMsg; $('#asay').className = 'say no'; return; }
-    if (v === answerValue()){
-      chime(); S.step = 4; S.lastInput = raw; S.aMsg = 'Richtig!'; S.aCls = 'ok';
-      render();
-      const nx = $('#next'); if (nx) nx.focus({preventScroll:true});
-    } else {
-      const ask = S.t.ask, k = S.t.k;
-      let p;
-      if (ask === 'N') p = `Probe: ${fv('P')} · ${v} = ${k.f(v * S.P)}, nicht ${fv('W')}.`;
-      else if (ask === 'P') p = `Probe: ${k.f(v)} · ${S.N} = ${k.f(v * S.N)}, nicht ${fv('W')}.`;
-      else p = `Probe: ${k.f(v)} : ${S.N} ist nicht ${fv('P')}.`;
-      S.aMsg = `Noch nicht. ${p} Tipp auf „Tipp“, wenn du Hilfe brauchst.`; S.aCls = 'no';
-      const el = $('#asay'); el.textContent = S.aMsg; el.className = 'say no';
-      ain.select();
+    if (t.id === 'acheck'){ checkAnswer(); return; }
+    if (t.id === 'atip'){ S.showTip = true; const tp = $('#tip'); if (tp) tp.hidden = false; return; }
+    if (t.id === 'go3'){ toProbe(); render(); scrollTo('#b3'); return; }
+    if (d.probe !== undefined && S.st === ST.P){
+      const o = S.probe[+d.probe];
+      if (o.ok){
+        o.state = 'right'; S.pCls = 'ok';
+        S.pMsg = `${o.t} = ${rd(o.back)} ✓ Das steht so in der Geschichte. Die Probe geht auf, dein Ergebnis kann stimmen.`;
+        toSent();
+      } else {
+        o.state = 'wrong'; S.pCls = 'no';
+        S.pMsg = o.why === 'same' ? 'Das ist dieselbe Rechnung noch einmal. Bei der Probe rechnest du rückwärts: mit der Umkehraufgabe.'
+                                  : 'Diese Rechnung prüft dein Ergebnis nicht. Rechne rückwärts: Aus plus wird minus, aus mal wird geteilt, und umgekehrt.';
+      }
+      render(); return;
     }
-  }
+    if (d.ans !== undefined && S.st === ST.S){
+      const o = S.sents[+d.ans];
+      if (o.ok){ o.state = 'right'; S.sCls = 'ok'; S.sMsg = 'Richtig! Der Satz beantwortet genau die Frage, mit der richtigen Einheit.'; finishStory(); return; }
+      o.state = 'wrong'; S.sCls = 'no';
+      S.sMsg = o.why === 'unit' ? `Schau auf die Einheit. ${S.t.k.eur || S.t.k.cents ? 'Hast du Cent und Euro verwechselt?' : 'Passt sie zur Frage?'}`
+                                : 'Dieser Satz stimmt, aber er beantwortet eine andere Frage. Lies die Frage noch einmal.';
+      render(); return;
+    }
+    if (t.id === 'next'){ R.i++; R.i < R.list.length ? start() : finish(); scrollTo('.trainer'); }
+  });
+  $('#body').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ain') checkAnswer(); });
 
   function finish(){
     const ok = R.list.filter(x => x.firstOk).length;
@@ -645,6 +1106,7 @@ function chime(){
   const TRI_POS = {W:[150,96], P:[92,198], N:[210,198]};
   const TRI_LAB = {W:'Ganzes', P:'Ein Stück', N:'Anzahl'};
   const RCLS = {W:'w', P:'p', N:'n'};
+  const PHRASE = {W:'das Ganze', P:'ein Stück', N:'die Anzahl'};
   const badge = (x, y, t) => `<g class="opb"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y}">${t}</text></g>`;
   function triSVG(cover, vals, live){
     let g = '';
@@ -666,8 +1128,8 @@ function chime(){
     return {rhs, full:`${s(r)} = ${rhs}`};
   }
   function triHint(){
-    const vals = {W:fv('W'), P:fv('P'), N:`${S.N}`};
-    return `<div class="tri-hint">${triSVG(S.t.ask, vals, false)}<p>Formeldreieck: Deck ${PHRASE[S.t.ask]} ab. Übrig bleibt <b>${formula(S.t.ask, vals).rhs}</b>.</p></div>`;
+    const vals = {W:rd('W'), P:rd('P'), N:`${S.N}`};
+    return `<div class="tri-hint">${triSVG(ask(), vals, false)}<p>Formeldreieck: Deck ${PHRASE[ask()]} ab. Übrig bleibt <b>${formula(ask(), vals).rhs}</b>.</p></div>`;
   }
   const EXV = {W:'10 €', P:'2 €', N:'5'};
   let triCover = 'N';
@@ -682,6 +1144,9 @@ function chime(){
     });
     if (focus) document.querySelector(`#tri-live .rg[data-r="${triCover}"]`).focus();
   }
+
+  // for the test page only: read-only view of the current story
+  window.__rg = {T, cur:() => S, round:() => R};
 
   renderTri();
   newRound();

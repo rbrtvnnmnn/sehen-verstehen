@@ -6,7 +6,7 @@
 <title>Gleiche Einheit</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* Layout: same Karopapier world. Recipe (3 steps) + converter for €/ct, m/cm, kg/g; then the train-ticket story as swappable bars; then a 10-task round. */
+/* Layout: same Karopapier world. Recipe (3 steps); Einheiten-Treppe (tap a step, value moves, mal/geteilt); Stellenwerttafel (Komma, step by step); Fallen; Kreuz und quer (mixed units: rechnen + vergleichen); train-ticket story; 10-task round. */
 :root{
   --paper:#fbfcff; --grid:#e3e9f5; --ink:#1a2342; --ink-soft:#56607c;
   --pen:#2447c9; --pen-ink:#ffffff; --card:#ffffff; --line:#cdd6ea;
@@ -47,15 +47,19 @@ h1{font-size:clamp(38px,7vw,58px); font-weight:800; letter-spacing:-.02em}
 h2{font-size:clamp(24px,4vw,32px); font-weight:750}
 h3{font-size:20px; font-weight:750}
 p{margin:0}
+a{color:var(--pen)}
 .lede{font-size:19px; color:var(--ink-soft); max-width:52ch; margin-top:10px}
 .eyebrow{font:700 13px/1 var(--body); letter-spacing:.09em; text-transform:uppercase; color:var(--pen)}
 .sec-head{display:grid; gap:10px; max-width:62ch}
+.hint-line{color:var(--ink-soft); font-size:15px}
 .card{
   background:var(--card); border:1.5px solid var(--line); border-radius:22px;
   box-shadow:5px 5px 0 var(--line); padding:clamp(18px,3.5vw,32px); min-width:0;
   display:grid; gap:18px;
 }
 .cbig{color:var(--big)} .csmall{color:var(--small)} .cres{color:var(--res)}
+.out{font-size:19px; max-width:62ch; min-height:1.6em}
+.out b{font-family:var(--display)}
 
 /* recipe */
 .recipe{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; list-style:none; margin:14px 0 0; padding:0}
@@ -64,42 +68,97 @@ p{margin:0}
 .recipe .t{font:800 20px/1.15 var(--display)}
 .recipe p{color:var(--ink-soft); font-size:16px}
 
-/* converter */
+/* tabs, chips */
 .sys{display:flex; flex-wrap:wrap; gap:8px}
 .tab{
   font:700 16px/1 var(--display); padding:10px 16px; border-radius:999px; cursor:pointer;
   border:2px solid var(--line); background:var(--paper); color:var(--ink);
 }
 .tab[aria-pressed="true"]{background:var(--pen); border-color:var(--pen); color:var(--pen-ink)}
-.inrow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; font:750 clamp(24px,4.5vw,36px)/1.2 var(--display)}
-.inrow input{
-  font:inherit; width:4.6ch; padding:4px 8px; text-align:center; color:var(--big);
-  background:var(--paper); border:2.5px solid var(--line); border-radius:12px;
-}
-.inrow input:focus-visible{outline:3px solid var(--pen); outline-offset:1px}
-.inrow .u{color:var(--ink-soft); font-size:.7em}
-.opbtn{
-  font:800 30px/1 var(--display); width:48px; height:48px; border-radius:12px; cursor:pointer;
-  border:2px solid var(--line); background:var(--paper); color:var(--ink-soft);
-}
-.opbtn[aria-pressed="true"]{border-color:var(--pen); color:var(--pen); background:color-mix(in srgb,var(--pen) 10%,var(--card))}
 .chips{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .chips .lbl{font-size:14px; color:var(--ink-soft)}
 .chip{
   font:600 15px/1 var(--display); color:var(--ink); background:var(--paper);
   border:1.5px solid var(--line); border-radius:999px; padding:8px 13px; cursor:pointer;
 }
-.chip:hover{border-color:var(--pen); color:var(--pen)}
+.chip:hover,.chip.sel{border-color:var(--pen); color:var(--pen)}
+
+/* Einheiten-Treppe: a staircase going down, one row per unit */
+.stair{--ind:clamp(16px,6vw,60px); display:grid; max-width:600px}
+.st{
+  display:flex; align-items:baseline; justify-content:space-between; gap:14px; text-align:left;
+  margin-left:calc(var(--k) * var(--ind)); padding:10px 16px; cursor:pointer;
+  border:2px solid var(--line); border-bottom-width:6px; border-radius:12px; background:var(--paper); color:var(--ink);
+  transition:background-color .3s, border-color .3s, color .3s;
+}
+.st .un{font:800 clamp(22px,3.6vw,30px)/1 var(--display); min-width:2ch}
+.st .uw{font:600 14px/1 var(--body); color:var(--ink-soft); margin-left:8px}
+.st .val{font:750 clamp(19px,3vw,26px)/1.1 var(--display); color:var(--ink-soft); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+.st.seen{border-color:color-mix(in srgb,var(--res) 55%,var(--line))}
+.st.seen .val{color:var(--res)}
+.st.on{background:var(--pen); border-color:var(--pen); color:var(--pen-ink)}
+.st.on .val,.st.on .uw{color:var(--pen-ink)}
+.st:hover:not(.on){border-color:var(--pen)}
+.riser{margin-left:calc(var(--k) * var(--ind) + 22px); padding:5px 0; display:flex; flex-wrap:wrap; gap:4px 16px; font:700 15px/1.2 var(--display)}
+.riser .dn{color:var(--small)} .riser .up{color:var(--big)}
+.flip{animation:flip .45s both}
+@keyframes flip{from{transform:scale(.96); filter:brightness(1.25)}}
+
+/* Stellenwerttafel */
+.ptw{overflow-x:auto}
+.pt{border-collapse:separate; border-spacing:0; font-family:var(--display); font-variant-numeric:tabular-nums; background:var(--paper); border:1.5px solid var(--line); border-radius:12px}
+.pt th{font:700 14px/1.2 var(--body); color:var(--ink-soft); padding:8px 10px; border-bottom:2px solid var(--line); white-space:nowrap; text-align:center}
+.pt td{font:800 clamp(24px,4.4vw,34px)/1 var(--display); text-align:center; padding:12px 12px; min-width:1.3em; height:1.1em; border-right:1.5px solid var(--line)}
+.pt td:last-child{border-right:0}
+.pt td.c0{position:relative; border-right:3px solid var(--no); color:var(--big)}
+.pt td.c0::after{content:","; position:absolute; right:-.3em; bottom:.08em; color:var(--no)}
+.pt td.w{color:var(--small)}
+.pt td.fill{color:var(--res)}
+.pt td.rd,.pt th.rd{background:color-mix(in srgb,var(--res) 15%,transparent)}
+.pt td.new{animation:in .35s both}
+.pt.mini td{font-size:22px; padding:8px 9px}
+.pt.mini th{font-size:13px; padding:6px 8px}
+.bignum{font:800 clamp(28px,5vw,40px)/1.1 var(--display)}
+.steps-chips{display:flex; flex-wrap:wrap; gap:8px}
+.steps-chips span{font:700 14px/1 var(--body); padding:6px 10px; border-radius:99px; border:1.5px solid var(--line); color:var(--ink-soft)}
+.steps-chips span.on{border-color:var(--pen); color:var(--pen)}
+
+/* Merke */
+.rules{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px}
+.rule{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:18px; display:grid; gap:10px; align-content:start; min-width:0}
+.rule .kind{font:700 13px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft)}
+.rule .verdict{font:800 22px/1.2 var(--display)}
+.rule p{font-size:16px}
+.rule b{font-family:var(--display)}
+.rule .no{color:var(--no)} .rule .ok{color:var(--ok)}
+
+/* kreuz und quer */
+.inrow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; font:750 clamp(24px,4.5vw,34px)/1.2 var(--display)}
+.inrow input{
+  font:inherit; width:4.4ch; padding:4px 8px; text-align:center; color:var(--big);
+  background:var(--paper); border:2.5px solid var(--line); border-radius:12px;
+}
+.inrow select{
+  font:700 .7em/1 var(--display); color:var(--ink); background:var(--paper);
+  border:2px solid var(--line); border-radius:10px; padding:6px 4px;
+}
+.inrow input:focus-visible,.inrow select:focus-visible{outline:3px solid var(--pen); outline-offset:1px}
+.qty{display:inline-flex; align-items:center; gap:6px}
+.opgrp{display:inline-flex; gap:6px}
+.opbtn{
+  font:800 28px/1 var(--display); width:46px; height:46px; border-radius:12px; cursor:pointer;
+  border:2px solid var(--line); background:var(--paper); color:var(--ink-soft);
+}
+.opbtn[aria-pressed="true"]{border-color:var(--pen); color:var(--pen); background:color-mix(in srgb,var(--pen) 10%,var(--card))}
 .steps{display:grid; gap:10px; list-style:none; margin:0; padding:0}
 .steps li{
   display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 14px; align-items:baseline;
   padding:12px 14px; border-radius:14px; border:1.5px dashed var(--line); animation:in .35s both;
 }
 .steps .k{font:800 15px/1.2 var(--display); color:var(--pen); white-space:nowrap}
-.steps .v{font:750 clamp(20px,3.2vw,27px)/1.35 var(--display); font-variant-numeric:tabular-nums; min-width:0}
+.steps .v{font:750 clamp(19px,3vw,25px)/1.4 var(--display); font-variant-numeric:tabular-nums; min-width:0}
 .steps .why{grid-column:2; color:var(--ink-soft); font-size:15px}
 .steps b{color:var(--small)}
-.steps .fade{opacity:.35}
 .steps .arrow{color:var(--ink-soft); font-weight:600}
 @keyframes in{from{opacity:0; transform:translateY(6px)}}
 .warn{color:var(--no); font-size:18px}
@@ -140,8 +199,9 @@ p{margin:0}
 .qtop{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font:700 15px/1 var(--display); color:var(--ink-soft)}
 .bar-p{height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:8px}
 .bar-p i{display:block; height:100%; width:0; background:var(--pen); border-radius:99px; transition:width .3s}
-.task{font-size:clamp(21px,3vw,26px); line-height:1.55; max-width:44ch; font-weight:700}
+.task{font-size:clamp(21px,3vw,26px); line-height:1.5; max-width:44ch; font-weight:700}
 .ops{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.ops.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .op{
   font:750 clamp(19px,2.8vw,24px)/1.2 var(--display); padding:14px; border-radius:14px;
   border:2px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer;
@@ -151,14 +211,23 @@ p{margin:0}
 .op.wrong{border-color:var(--no); color:var(--no); opacity:.7}
 .op:disabled{cursor:default}
 .say{font-size:19px; min-height:1.6em; max-width:62ch}
+.say b{font-family:var(--display)}
 .say.ok{color:var(--ok)} .say.no{color:var(--no)}
 .calc{display:flex; flex-wrap:wrap; align-items:baseline; gap:.3em; font:750 clamp(24px,4.5vw,36px)/1.2 var(--display)}
 .calc input{
-  font:inherit; color:var(--pen); width:4.6ch; text-align:center; padding:0 6px;
+  font:inherit; color:var(--pen); width:5.2ch; text-align:center; padding:0 6px;
   background:var(--paper); border:2.5px solid var(--line); border-radius:12px; outline:none;
 }
 .calc input:focus-visible{border-color:var(--pen)}
 .calc .u{color:var(--ink-soft); font-size:.7em}
+.help{display:grid; gap:12px; padding:16px; border-radius:16px; border:1.5px dashed var(--pen); background:color-mix(in srgb,var(--pen) 5%,var(--card)); animation:in .35s both}
+.help p{font-size:18px}
+.help b{font-family:var(--display)}
+.mst{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font:800 20px/1 var(--display)}
+.mst .mu{padding:6px 10px; border-radius:10px; border:2px solid var(--line); color:var(--ink-soft)}
+.mst .mu.on{border-color:var(--pen); color:var(--pen)}
+.mst .mf{font-size:14px; color:var(--ink-soft)}
+.mst .mf.on{color:var(--small)}
 .stage{display:grid; gap:12px}
 .done{font:750 clamp(26px,5vw,38px)/1.15 var(--display)}
 .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
@@ -172,16 +241,22 @@ p{margin:0}
 .btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:transparent; color:var(--pen)}
 .btn:disabled{opacity:.4; cursor:not-allowed}
-.btn:focus-visible,.chip:focus-visible,.op:focus-visible,.tab:focus-visible,.opbtn:focus-visible,.stepper button:focus-visible{outline:3px solid var(--pen); outline-offset:2px}
+.btn:focus-visible,.chip:focus-visible,.op:focus-visible,.tab:focus-visible,.opbtn:focus-visible,.st:focus-visible,.stepper button:focus-visible{outline:3px solid var(--pen); outline-offset:2px}
 
 footer{color:var(--ink-soft); font-size:15px; display:flex; flex-wrap:wrap; gap:6px 18px}
-footer a{color:var(--pen)}
 
+@media (max-width:760px){
+  .rules{grid-template-columns:minmax(0,1fr)}
+}
 @media (max-width:640px){
   .recipe{grid-template-columns:minmax(0,1fr)}
-  .ops{grid-template-columns:minmax(0,1fr)}
+  .ops,.ops.three{grid-template-columns:minmax(0,1fr)}
   .btn{font-size:17px; padding:12px 18px}
   .cell,.grp.adult .one{font-size:11px}
+  .st{padding:9px 12px}
+  .st .uw{display:none}
+  .pt td{padding:10px 8px}
+  .pt th{padding:6px 6px; font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important; animation:none!important}
@@ -193,30 +268,107 @@ footer a{color:var(--pen)}
   <header>
     <div class="eyebrow">Umrechnen</div>
     <h1>Gleiche Einheit</h1>
-    <p class="lede">Rechnen klappt nur mit Gleichem. Euro und Cent, Meter und Zentimeter, Erwachsene und Kinder: Rechne erst alles in dieselbe Einheit um. Am einfachsten in die kleinere.</p>
+    <p class="lede">Rechnen klappt nur mit Gleichem. Euro und Cent, Meter und Zentimeter, Kilogramm und Gramm: Rechne erst alles in dieselbe Einheit um. Am einfachsten in die kleinere.</p>
     <ol class="recipe">
-      <li><span class="n">1</span><span class="t">Umrechnen</span><p>Alles in die kleinere Einheit: Cent, Zentimeter, Gramm oder Kinder-Karten.</p></li>
-      <li><span class="n">2</span><span class="t">Rechnen</span><p>Jetzt sind es ganz normale Zahlen ohne Komma.</p></li>
+      <li><span class="n">1</span><span class="t">Umrechnen</span><p>Alles in die kleinere Einheit: Cent, Zentimeter, Gramm. Dann gibt es kein Komma.</p></li>
+      <li><span class="n">2</span><span class="t">Rechnen</span><p>Jetzt sind es ganz normale Zahlen.</p></li>
       <li><span class="n">3</span><span class="t">Zurückrechnen</span><p>Das Ergebnis wieder in die Einheit, nach der gefragt ist.</p></li>
     </ol>
   </header>
 
-  <section class="card" aria-labelledby="conv-title">
-    <h2 id="conv-title">Komma weg, dann rechnen</h2>
-    <div class="sys" id="sys" role="group" aria-label="Einheit wählen"></div>
-    <div class="inrow">
-      <input id="ia" inputmode="decimal" autocomplete="off" aria-label="Erste Zahl"><span class="u" id="ua"></span>
-      <button type="button" class="opbtn" id="op-minus" aria-pressed="true" aria-label="minus">−</button>
-      <button type="button" class="opbtn" id="op-plus" aria-pressed="false" aria-label="plus">+</button>
-      <input id="ib" inputmode="decimal" autocomplete="off" aria-label="Zweite Zahl"><span class="u" id="ub"></span>
+  <section class="card" aria-labelledby="st-title">
+    <div class="sec-head">
+      <div class="eyebrow">Die Einheiten-Treppe</div>
+      <h2 id="st-title">Runter heißt mal, rauf heißt geteilt</h2>
+      <p>Oben stehen die großen Einheiten, unten die kleinen. Geh eine Stufe runter: Die Zahl wird größer, du rechnest mal. Geh eine Stufe rauf: Die Zahl wird kleiner, du rechnest geteilt.</p>
     </div>
-    <div class="chips" id="conv-chips"><span class="lbl">Probier:</span></div>
-    <ol class="steps" id="conv-steps" aria-live="polite"></ol>
+    <div class="sys" id="st-sys" role="group" aria-label="Was misst du?"></div>
+    <div class="chips" id="st-chips"><span class="lbl">Start:</span></div>
+    <div class="stair" id="st" role="group" aria-label="Einheiten-Treppe"></div>
+    <p class="out" id="st-out" aria-live="polite"></p>
+    <div class="controls">
+      <button class="btn nudge" type="button" id="st-down">Eine Stufe runter</button>
+      <button class="btn ghost" type="button" id="st-up">Eine Stufe rauf</button>
+    </div>
+    <p class="hint-line">Du kannst auch direkt auf eine Stufe tippen.</p>
+  </section>
+
+  <section class="card" aria-labelledby="pt-title">
+    <div class="sec-head">
+      <div class="eyebrow">Zahlen mit Komma</div>
+      <h2 id="pt-title">Die Stellenwerttafel</h2>
+      <p>Vor dem Komma steht die große Einheit. Nach dem Komma kommt jede Ziffer in ihre eigene Spalte. So siehst du, was 3,45 m wirklich bedeutet.</p>
+    </div>
+    <div class="chips" id="pt-chips"><span class="lbl">Zahl:</span></div>
+    <p class="bignum" id="pt-num"></p>
+    <div class="steps-chips" id="pt-steps"><span>1 Vor dem Komma</span><span>2 Nach dem Komma</span><span>3 Lücken füllen</span><span>4 Ablesen</span></div>
+    <div class="ptw" id="pt"></div>
+    <p class="out" id="pt-out" aria-live="polite"></p>
+    <div class="controls"><button class="btn nudge" type="button" id="pt-next"></button></div>
+  </section>
+
+  <section aria-labelledby="rule-title">
+    <div class="sec-head">
+      <div class="eyebrow">Merke</div>
+      <h2 id="rule-title">Die Fallen beim Komma</h2>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <span class="kind">Falle 1</span>
+        <span class="verdict">1,5 kg ist nicht 1 kg 5 g.</span>
+        <div class="ptw" data-pt="1500|kg|1|g"></div>
+        <p class="ok">1,5 kg = 1 kg 500 g = <b>1500 g</b></p>
+        <div class="ptw" data-pt="1005|kg|3|g"></div>
+        <p class="no">1 kg 5 g = <b>1005 g</b> = 1,005 kg</p>
+        <p>Die 5 direkt nach dem Komma steht bei den Hundertern. Das sind 500 g.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Falle 2</span>
+        <span class="verdict">0,8 m sind 80 cm, nicht 8 cm.</span>
+        <div class="ptw" data-pt="800|m|1|cm"></div>
+        <p class="ok">0,8 m = 8 dm = <b>80 cm</b></p>
+        <div class="ptw" data-pt="80|m|2|cm"></div>
+        <p class="no">8 cm = <b>0,08 m</b></p>
+        <p>Die 8 direkt nach dem Komma steht bei den Dezimetern. Bis zur Spalte cm fehlt noch eine 0.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Geld</span>
+        <span class="verdict">Beim Geld gibt es immer 2 Stellen nach dem Komma.</span>
+        <p>4,05 € = 4 € 5 ct = <b>405 ct</b>. Aber 4,50 € = 4 € 50 ct = <b>450 ct</b>.</p>
+        <p>Schreib bei Euro immer beide Stellen: 4,5 € heißt 4,50 €.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Kreuz und quer</span>
+        <span class="verdict">Erst gleiche Einheit, dann rechnen oder vergleichen.</span>
+        <p>Was ist schwerer: 1,5 kg oder 1050 g? Beides in Gramm: <b>1500 g</b> und <b>1050 g</b>. Also sind 1,5 kg schwerer.</p>
+        <p>Die längere Zahl ist nicht immer mehr. Erst die Einheit zählt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="kq-title">
+    <div class="sec-head">
+      <div class="eyebrow">Einheiten kreuz und quer</div>
+      <h2 id="kq-title">Erst gleiche Einheit, dann rechnen</h2>
+      <p>Schreib zwei Größen hin, mit Einheit. Wähl Minus, Plus oder „?“ zum Vergleichen.</p>
+    </div>
+    <div class="sys" id="kq-sys" role="group" aria-label="Was misst du?"></div>
+    <div class="inrow">
+      <span class="qty"><input id="ia" inputmode="decimal" autocomplete="off" aria-label="Erste Zahl"><select id="ua" aria-label="Einheit der ersten Zahl"></select></span>
+      <span class="opgrp" role="group" aria-label="Rechenart">
+        <button type="button" class="opbtn" data-op="-" aria-label="minus">−</button>
+        <button type="button" class="opbtn" data-op="+" aria-label="plus">+</button>
+        <button type="button" class="opbtn" data-op="?" aria-label="vergleichen">?</button>
+      </span>
+      <span class="qty"><input id="ib" inputmode="decimal" autocomplete="off" aria-label="Zweite Zahl"><select id="ub" aria-label="Einheit der zweiten Zahl"></select></span>
+    </div>
+    <div class="chips" id="kq-chips"><span class="lbl">Probier:</span></div>
+    <ol class="steps" id="kq-steps" aria-live="polite"></ol>
   </section>
 
   <section class="card" aria-labelledby="tk-title">
     <div class="sec-head">
-      <div class="eyebrow">Die Tausch-Regel steht in der Geschichte</div>
+      <div class="eyebrow">Auch Karten sind Einheiten</div>
       <h2 id="tk-title">Erwachsene in Kinder-Karten tauschen</h2>
     </div>
     <p class="story" id="tk-story"></p>
@@ -253,8 +405,8 @@ footer a{color:var(--pen)}
   <footer>
     <a href="index.html">← Alle Übungen</a>
     <span>Auch hier:</span>
-    <a href="rechengeschichten.html">Rechengeschichten</a>
-    <a href="abstand.html">Abstand</a>
+    <a href="nullen-paare.html">Nullen-Paare</a>
+    <a href="zeit.html">Weiter: Zeit</a>
   </footer>
 </main>
 
@@ -280,80 +432,239 @@ function chime(){
 </script>
 <script>
 (() => {
-  const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const rint = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-  // ---------- unit systems ----------
-  const SYS = {
-    geld:  {name:'Geld',    big:'€',  small:'ct', bigW:'Euro',      smallW:'Cent',       f:100,  places:2},
-    laenge:{name:'Länge',   big:'m',  small:'cm', bigW:'Meter',     smallW:'Zentimeter', f:100,  places:2},
-    gewicht:{name:'Gewicht',big:'kg', small:'g',  bigW:'Kilogramm', smallW:'Gramm',      f:1000, places:3}
+  // ---------- units: every value is stored as a whole number of the smallest unit (mm, g, ct) ----------
+  const U = {
+    km:{s:'laenge', f:1e6, w:'Kilometer'}, m:{s:'laenge', f:1000, w:'Meter'}, dm:{s:'laenge', f:100, w:'Dezimeter'},
+    cm:{s:'laenge', f:10, w:'Zentimeter'}, mm:{s:'laenge', f:1, w:'Millimeter'},
+    t:{s:'gewicht', f:1e6, w:'Tonnen'}, kg:{s:'gewicht', f:1000, w:'Kilogramm'}, g:{s:'gewicht', f:1, w:'Gramm'},
+    '€':{s:'geld', f:100, w:'Euro'}, ct:{s:'geld', f:1, w:'Cent'},
   };
-  const toSmall = (str, sys) => {
-    const x = parseFloat(String(str).trim().replace(/[^\d,.]/g, '').replace(',', '.'));
-    return isNaN(x) ? NaN : Math.round(x * sys.f);
-  };
-  const parts = (v, sys) => ({int: Math.floor(v / sys.f), frac: String(v % sys.f).padStart(sys.places, '0')});
-  const bigStr = (v, sys) => { const p = parts(v, sys); return `${p.int},${p.frac} ${sys.big}`; };
-  const bigHTML = (v, sys) => { const p = parts(v, sys); return `${p.int},<b>${p.frac}</b> ${sys.big}`; };
-  const smallHTML = (v, sys) => {
-    const p = parts(v, sys);
-    if (p.int > 0) return `${p.int}<b>${p.frac}</b> ${sys.small}`;
-    const lead = p.frac.match(/^0*/)[0], rest = p.frac.slice(lead.length) || '0';
-    return `<span class="fade">${p.int}${lead}</span><b>${rest}</b> ${sys.small}`;
-  };
-  const rule = sys => `1 ${sys.big} = ${sys.f} ${sys.small}. Das Komma rutscht ${sys.places} Stellen nach rechts.`;
+  const STAIR = {laenge:['km', 'm', 'dm', 'cm', 'mm'], gewicht:['t', 'kg', 'g'], geld:['€', 'ct']};
+  const SYSN = {laenge:'Länge', gewicht:'Gewicht', geld:'Geld'};
+  const dig = f => Math.round(Math.log10(f));
+  const grp = n => n >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(n);
+  function num(v, u){
+    const f = U[u].f, i = Math.floor(v / f), r = v - i * f;
+    if (!r) return grp(i);
+    let fr = String(r).padStart(dig(f), '0');
+    if (u !== '€') fr = fr.replace(/0+$/, '');
+    return `${grp(i)},${fr}`;
+  }
+  const fmt = (v, u) => `${num(v, u)} ${u}`;
+  function parseQ(str, u){
+    const s = String(str).replace(/[\s ]/g, '').replace(',', '.');
+    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
+    const x = parseFloat(s) * U[u].f, r = Math.round(x);
+    return Math.abs(x - r) < 1e-6 ? r : NaN;
+  }
+  // way on the stair from one unit to another
+  function way(from, to){
+    const units = STAIR[U[from].s], i = units.indexOf(from), j = units.indexOf(to), down = j > i, n = Math.abs(j - i);
+    const fs = []; for (let k = Math.min(i, j); k < Math.max(i, j); k++) fs.push(U[units[k]].f / U[units[k + 1]].f);
+    const F = fs.reduce((a, b) => a * b, 1), sym = down ? '·' : ':';
+    return {down, n, F, sym, chain:fs.map(x => `${sym} ${x}`).join(' ') + (fs.length > 1 ? ` = ${sym} ${F}` : '')};
+  }
+  const stufen = n => n === 1 ? 'eine Stufe' : `${n} Stufen`;
 
-  // ---------- converter ----------
-  const CV = {sys:'geld', a:'5', b:'0,78', op:'-'};
-  const PRESETS = [
-    ['geld', '5', '-', '0,78'], ['geld', '10', '-', '3,45'], ['geld', '2,50', '+', '1,75'],
-    ['laenge', '2', '-', '0,35'], ['laenge', '1,20', '+', '0,85'], ['gewicht', '1', '-', '0,350']
+  // ---------- Einheiten-Treppe ----------
+  const ST_EX = {laenge:[['3', 'km'], ['2,5', 'm'], ['345', 'cm'], ['70', 'mm']], gewicht:[['2,5', 't'], ['1,5', 'kg'], ['750', 'g']], geld:[['4,05', '€'], ['250', 'ct']]};
+  const ST = {sys:'laenge', v:0, cur:'km', seen:new Set(), used:false};
+  function stSys(){
+    $('#st-sys').innerHTML = Object.keys(STAIR).map(k => `<button type="button" class="tab" data-sys="${k}" aria-pressed="${k === ST.sys}">${SYSN[k]}</button>`).join('');
+    $$('#st-sys .tab').forEach(b => b.addEventListener('click', () => { ST.sys = b.dataset.sys; stSys(); stStart(ST_EX[ST.sys][0]); }));
+    $('#st-chips').innerHTML = '<span class="lbl">Start:</span>' + ST_EX[ST.sys].map(([n, u], k) => `<button type="button" class="chip" data-k="${k}">${n} ${u}</button>`).join('');
+    $$('#st-chips .chip').forEach(c => c.addEventListener('click', () => stStart(ST_EX[ST.sys][+c.dataset.k])));
+  }
+  function stStart([n, u]){
+    ST.v = parseQ(n, u); ST.cur = u; ST.seen = new Set([u]);
+    $$('#st-chips .chip').forEach(c => c.classList.toggle('sel', ST_EX[ST.sys][+c.dataset.k][1] === u && ST_EX[ST.sys][+c.dataset.k][0] === n));
+    $('#st-out').innerHTML = `Du startest bei <b>${fmt(ST.v, u)}</b>. Wie viel ist das auf den anderen Stufen?`;
+    stDraw();
+  }
+  function stDraw(flip){
+    const units = STAIR[ST.sys];
+    let h = '';
+    units.forEach((u, k) => {
+      if (k){ const F = U[units[k - 1]].f / U[u].f; h += `<div class="riser" style="--k:${k - 1}" aria-hidden="true"><span class="dn">↓ · ${F}</span><span class="up">↑ : ${F}</span></div>`; }
+      const on = u === ST.cur, seen = ST.seen.has(u);
+      h += `<button type="button" class="st${on ? ' on' : ''}${seen && !on ? ' seen' : ''}${flip === u ? ' flip' : ''}" data-u="${u}" style="--k:${k}" aria-label="${U[u].w}${seen ? ': ' + fmt(ST.v, u) : ''}">` +
+        `<span><span class="un">${u}</span><span class="uw">${U[u].w}</span></span><span class="val">${seen ? fmt(ST.v, u) : '?'}</span></button>`;
+    });
+    $('#st').innerHTML = h;
+    $$('#st .st').forEach(b => b.addEventListener('click', () => stMove(b.dataset.u)));
+    const i = units.indexOf(ST.cur);
+    $('#st-down').disabled = i === units.length - 1; $('#st-up').disabled = i === 0;
+    $('#st-down').classList.toggle('nudge', !ST.used);
+  }
+  function stMove(to){
+    const from = ST.cur; if (to === from) return;
+    const w = way(from, to), a = num(ST.v, from), b = num(ST.v, to);
+    let t = `${fmt(ST.v, from)} in ${to}: ${stufen(w.n)} ${w.down ? 'runter' : 'rauf'}. ${w.down ? 'Runter heißt mal' : 'Rauf heißt geteilt'}: ${w.chain}.<br><b>${a} ${w.sym} ${grp(w.F)} = ${b}</b>, also ${fmt(ST.v, from)} = <b>${fmt(ST.v, to)}</b>.`;
+    if (w.down) t += ' Kleinere Einheit, größere Zahl.';
+    else {
+      t += ` Größere Einheit, kleinere Zahl. Geteilt durch ${grp(w.F)} heißt: Komma ${dig(w.F)} ${dig(w.F) === 1 ? 'Stelle' : 'Stellen'} nach links`;
+      const vf = ST.v / U[from].f;
+      t += Number.isInteger(vf) && vf % w.F === 0 ? `, oder ${dig(w.F) === 1 ? 'eine Null' : dig(w.F) + ' Nullen'} streichen wie bei den <a href="nullen-paare.html">Nullen-Paaren</a>.` : '.';
+    }
+    ST.cur = to; ST.seen.add(to); ST.used = true;
+    $('#st-out').innerHTML = t;
+    stDraw(to);
+  }
+  $('#st-down').addEventListener('click', () => { const u = STAIR[ST.sys], i = u.indexOf(ST.cur); if (i < u.length - 1) stMove(u[i + 1]); });
+  $('#st-up').addEventListener('click', () => { const u = STAIR[ST.sys], i = u.indexOf(ST.cur); if (i > 0) stMove(u[i - 1]); });
+
+  // ---------- Stellenwerttafel ----------
+  const TAB = {
+    m:{cols:['m', 'dm', 'cm', 'mm'], cf:[1000, 100, 10, 1], rd:['m', 'dm', 'cm', 'mm']},
+    km:{cols:['km', '100 m', '10 m', '1 m'], cf:[1e6, 1e5, 1e4, 1000], rd:['km', null, null, 'm']},
+    kg:{cols:['kg', '100 g', '10 g', '1 g'], cf:[1000, 100, 10, 1], rd:['kg', null, null, 'g']},
+    t:{cols:['t', '100 kg', '10 kg', '1 kg'], cf:[1e6, 1e5, 1e4, 1000], rd:['t', null, null, 'kg']},
+    '€':{cols:['€', '10 ct', '1 ct'], cf:[100, 10, 1], rd:['€', null, 'ct']},
+  };
+  // stage 1: whole part, 2: written decimals, 3: zeros up to the read column, 4: read
+  function tableHTML(v, big, wd, readU, stage, mini, fresh){
+    const T = TAB[big], rc = T.rd.indexOf(readU);
+    const head = T.cols.map((c, k) => `<th${stage >= 4 && k <= rc ? ' class="rd"' : ''}>${c}</th>`).join('');
+    const cells = T.cols.map((c, k) => {
+      let txt = '', cls = [];
+      if (k === 0){ cls.push('c0'); if (stage >= 1) txt = grp(Math.floor(v / T.cf[0])); }
+      else {
+        const d = Math.floor(v / T.cf[k]) % 10;
+        if (k <= wd && stage >= 2){ txt = d; cls.push('w'); }
+        else if (k > wd && k <= rc && stage >= 3){ txt = d; cls.push('fill'); }
+      }
+      if (stage >= 4 && k <= rc) cls.push('rd');
+      if (fresh && fresh(k)) cls.push('new');
+      return `<td${cls.length ? ` class="${cls.join(' ')}"` : ''}>${txt}</td>`;
+    }).join('');
+    return `<table class="pt${mini ? ' mini' : ''}"><thead><tr>${head}</tr></thead><tbody><tr>${cells}</tr></tbody></table>`;
+  }
+  function readOut(v, big, readU){
+    const T = TAB[big], rc = T.rd.indexOf(readU);
+    const s = String(Math.floor(v / T.cf[0])) + T.cf.slice(1, rc + 1).map(f => Math.floor(v / f) % 10).join('');
+    const lead = s.match(/^0*/)[0].slice(0, s.length - 1);
+    return (lead ? `<span style="opacity:.35">${lead}</span>` : '') + s.slice(lead.length);
+  }
+  function mixed(v, big, readU){
+    if (big === 'm'){
+      const parts = [], T = TAB.m, rc = T.rd.indexOf(readU);
+      if (v >= 1000) parts.push(`${Math.floor(v / 1000)} m`);
+      for (let k = 1; k <= rc; k++){ const d = Math.floor(v / T.cf[k]) % 10; if (d) parts.push(`${d} ${T.rd[k]}`); }
+      return parts.join(' ');
+    }
+    const F = U[big].f, i = Math.floor(v / F), rest = (v - i * F) / U[readU].f;
+    return [i ? `${grp(i)} ${big}` : '', rest ? `${grp(rest)} ${readU}` : ''].filter(Boolean).join(' ');
+  }
+  const PT_EX = [['3,45', 'm', 'cm'], ['0,8', 'm', 'cm'], ['2,5', 'kg', 'g'], ['1,005', 'kg', 'g'], ['4,05', '€', 'ct'], ['1,2', 'km', 'm'], ['2,75', 't', 'kg']];
+  const PT = {k:0, stage:0};
+  const PNEXT = ['1. Vor dem Komma', '2. Nach dem Komma', '3. Lücken füllen', '4. Ablesen', 'Nächste Zahl'];
+  function ptDraw(){
+    const [n, big, readU] = PT_EX[PT.k], v = parseQ(n, big), wd = (n.split(',')[1] || '').length, T = TAB[big], rc = T.rd.indexOf(readU);
+    $('#pt-num').innerHTML = `${n} ${big} = <span class="cres">? ${readU}</span>`;
+    const prev = PT.stage - 1;
+    const fresh = k => PT.stage === 1 ? k === 0 : PT.stage === 2 ? k >= 1 && k <= wd : PT.stage === 3 ? k > wd && k <= rc : false;
+    $('#pt').innerHTML = tableHTML(v, big, wd, readU, PT.stage, false, prev >= 0 ? fresh : null);
+    const dl = T.cols.slice(1, wd + 1).map((c, k) => `${Math.floor(v / T.cf[k + 1]) % 10} in ${c}`);
+    const gap = rc - wd;
+    const txt = [
+      'Tipp auf den Knopf. Dann kommt Ziffer für Ziffer in die Tafel.',
+      `Vor dem Komma stehen ganze ${U[big].w}: Die <b>${Math.floor(v / T.cf[0])}</b> kommt in die Spalte ${big}.`,
+      `Nach dem Komma geht es Spalte für Spalte weiter: <b>${dl.join(', ')}</b>.`,
+      gap > 0 ? `Bis zur Spalte ${readU} ${gap === 1 ? 'fehlt noch eine Ziffer' : `fehlen noch ${gap} Ziffern`}. Da steht <b>0</b>.` : `Bis zur Spalte ${readU} ist schon alles voll. Keine Lücke.`,
+      `Jetzt lies alles bis zur Spalte ${readU}: <b>${readOut(v, big, readU)} ${readU}</b>. Also ${n} ${big}${mixed(v, big, readU) !== `${num(v, readU)} ${readU}` ? ` = ${mixed(v, big, readU)}` : ''} = <b>${fmt(v, readU)}</b>.`,
+    ][PT.stage];
+    $('#pt-out').innerHTML = txt;
+    if (PT.stage === 4) $('#pt-num').innerHTML = `${n} ${big} = <span class="cres">${fmt(v, readU)}</span>`;
+    $$('#pt-steps span').forEach((s, i) => s.classList.toggle('on', PT.stage >= i + 1));
+    const b = $('#pt-next'); b.textContent = PNEXT[PT.stage]; b.classList.toggle('nudge', PT.stage < 4);
+    $$('#pt-chips .chip').forEach((c, i) => c.classList.toggle('sel', i === PT.k));
+  }
+  PT_EX.forEach(([n, big], k) => {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.textContent = `${n} ${big}`;
+    c.addEventListener('click', () => { PT.k = k; PT.stage = 0; ptDraw(); });
+    $('#pt-chips').appendChild(c);
+  });
+  $('#pt-next').addEventListener('click', () => {
+    if (PT.stage === 4){ PT.k = (PT.k + 1) % PT_EX.length; PT.stage = 0; } else PT.stage++;
+    ptDraw();
+  });
+  // small tables in the rule cards: "value|big|written decimals|read unit"
+  $$('[data-pt]').forEach(el => { const [v, big, wd, rd] = el.dataset.pt.split('|'); el.innerHTML = tableHTML(+v, big, +wd, rd, 4, true); });
+
+  // ---------- kreuz und quer ----------
+  const KQ = {sys:'geld', a:'5', ua:'€', b:'78', ub:'ct', op:'-'};
+  const KQ_EX = [
+    ['geld', '5', '€', '-', '78', 'ct'], ['laenge', '2', 'm', '+', '35', 'cm'], ['gewicht', '1,5', 'kg', '?', '1050', 'g'],
+    ['laenge', '1,2', 'km', '-', '450', 'm'], ['gewicht', '2,5', 't', '-', '800', 'kg'], ['geld', '2,05', '€', '?', '250', 'ct'], ['laenge', '45', 'mm', '?', '4,5', 'cm'],
   ];
-  const fmtIn = (s, sys) => { const v = toSmall(s, sys); return isNaN(v) ? s : bigStr(v, sys).replace(/ .*/, ''); };
-  function drawSys(){
-    $('#sys').innerHTML = Object.entries(SYS).map(([k, s]) => `<button type="button" class="tab" data-sys="${k}" aria-pressed="${k === CV.sys}">${s.name}: ${s.big} und ${s.small}</button>`).join('');
-    document.querySelectorAll('#sys .tab').forEach(b => b.addEventListener('click', () => {
-      CV.sys = b.dataset.sys;
-      const p = PRESETS.find(x => x[0] === CV.sys); CV.a = p[1]; CV.op = p[2]; CV.b = p[3];
-      syncInputs(); drawConv();
+  const CMPW = {geld:['mehr', 'gleich viel'], laenge:['länger', 'gleich lang'], gewicht:['schwerer', 'gleich schwer']};
+  const opSym = op => op === '-' ? '−' : op === '+' ? '+' : 'oder';
+  // the unit both numbers are converted to: the smaller one, or smaller still if needed to get rid of the comma
+  function commonUnit(a, ua, b, ub){
+    const units = STAIR[U[ua].s]; let i = Math.max(units.indexOf(ua), units.indexOf(ub));
+    const skip = u => u === 'dm' && ua !== 'dm' && ub !== 'dm'; // dm only when it is in the task
+    while (i < units.length - 1 && (a % U[units[i]].f || b % U[units[i]].f || skip(units[i]))) i++;
+    return units[i];
+  }
+  const biggerUnit = (ua, ub) => { const u = STAIR[U[ua].s]; return u[Math.min(u.indexOf(ua), u.indexOf(ub))]; };
+  function kqSys(){
+    $('#kq-sys').innerHTML = Object.keys(STAIR).map(k => `<button type="button" class="tab" data-sys="${k}" aria-pressed="${k === KQ.sys}">${SYSN[k]}</button>`).join('');
+    $$('#kq-sys .tab').forEach(b => b.addEventListener('click', () => {
+      const ex = KQ_EX.find(x => x[0] === b.dataset.sys); [KQ.sys, KQ.a, KQ.ua, KQ.op, KQ.b, KQ.ub] = ex; kqSync(); kqDraw();
     }));
   }
-  function syncInputs(){
-    const s = SYS[CV.sys];
-    $('#ia').value = CV.a; $('#ib').value = CV.b; $('#ua').textContent = s.big; $('#ub').textContent = s.big;
-    $('#op-minus').setAttribute('aria-pressed', CV.op === '-'); $('#op-plus').setAttribute('aria-pressed', CV.op === '+');
-    document.querySelectorAll('#sys .tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.sys === CV.sys));
+  function kqSync(){
+    const opts = STAIR[KQ.sys].map(u => `<option value="${u}">${u}</option>`).join('');
+    $('#ua').innerHTML = opts; $('#ub').innerHTML = opts;
+    $('#ia').value = KQ.a; $('#ib').value = KQ.b; $('#ua').value = KQ.ua; $('#ub').value = KQ.ub;
+    $$('.opbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.op === KQ.op));
+    $$('#kq-sys .tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.sys === KQ.sys));
   }
-  function drawConv(){
-    const s = SYS[CV.sys], a = toSmall(CV.a, s), b = toSmall(CV.b, s), ol = $('#conv-steps');
-    if (isNaN(a) || isNaN(b)){ ol.innerHTML = `<li><span class="k">Hoppla</span><span class="v warn">Schreib oben zwei Zahlen hin, zum Beispiel 5 oder 0,78.</span></li>`; return; }
-    const res = CV.op === '-' ? a - b : a + b, opS = CV.op === '-' ? '−' : '+';
-    let h = `<li><span class="k">1 Umrechnen</span><span class="v">${bigHTML(a, s)} <span class="arrow">→</span> ${smallHTML(a, s)} &nbsp; und &nbsp; ${bigHTML(b, s)} <span class="arrow">→</span> ${smallHTML(b, s)}</span><span class="why">${rule(s)}</span></li>`;
-    if (res < 0){
-      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v warn">${a} ${s.small} ${opS} ${b} ${s.small} geht nicht: Da würdest du unter 0 landen. Tausch die Zahlen.</span></li>`;
+  function kqDraw(){
+    const ol = $('#kq-steps'), a = parseQ(KQ.a, KQ.ua), b = parseQ(KQ.b, KQ.ub);
+    if (isNaN(a) || isNaN(b)){
+      const bad = isNaN(a) ? KQ.ua : KQ.ub, d = dig(U[bad].f);
+      ol.innerHTML = `<li><span class="k">Hoppla</span><span class="v warn">Schreib eine Zahl wie 2 oder 0,35. ${d ? `Bei ${bad} geht ${d === 1 ? 'höchstens eine Stelle' : `höchstens ${d} Stellen`} nach dem Komma.` : `Bei ${bad} gibt es kein Komma.`}</span></li>`;
+      return;
+    }
+    const u = commonUnit(a, KQ.ua, b, KQ.ub), A = a / U[u].f, B = b / U[u].f;
+    const line = (v, uu) => uu === u ? `${fmt(v, uu)} <span class="arrow">(schon in ${u})</span>` : `${fmt(v, uu)} <span class="arrow">→</span> <b>${fmt(v, u)}</b>`;
+    const why = [KQ.ua, KQ.ub].filter(x => x !== u).map(x => { const w = way(x, u); return `${x} → ${u}: ${stufen(w.n)} runter, ${w.chain}`; });
+    let h = `<li><span class="k">1 Gleiche Einheit</span><span class="v">${line(a, KQ.ua)} &nbsp; und &nbsp; ${line(b, KQ.ub)}</span><span class="why">Alles in ${U[u].w}. ${why.length ? why.join('. ') + '.' : 'Beides hat schon dieselbe Einheit.'}</span></li>`;
+    if (KQ.op === '?'){
+      const s = A > B ? '>' : A < B ? '<' : '=', W = CMPW[KQ.sys];
+      h += `<li style="animation-delay:.15s"><span class="k">2 Vergleichen</span><span class="v">${grp(A)} ${u} ${s} ${grp(B)} ${u}</span><span class="why">Jetzt ist es leicht: gleiche Einheit, nur die Zahlen vergleichen.</span></li>`;
+      h += `<li style="animation-delay:.3s"><span class="k">Antwort</span><span class="v cres">${s === '=' ? `${fmt(a, KQ.ua)} und ${fmt(b, KQ.ub)} sind ${W[1]}.` : `${s === '>' ? fmt(a, KQ.ua) : fmt(b, KQ.ub)} ${s === '>' ? `sind ${W[0]} als ${fmt(b, KQ.ub)}` : `sind ${W[0]} als ${fmt(a, KQ.ua)}`}.`}</span></li>`;
+    } else if (KQ.op === '-' && A < B){
+      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v warn">${grp(A)} ${u} − ${grp(B)} ${u} geht nicht: Da landest du unter 0. Tausch die Zahlen.</span></li>`;
     } else {
-      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v">${a} ${s.small} ${opS} ${b} ${s.small} = <span class="cres">${res} ${s.small}</span></span><span class="why">Ohne Komma, ganz normal. Probe: ${CV.op === '-' ? `${res} + ${b} = ${a}` : `${res} − ${b} = ${a}`} ✓</span></li>`;
-      h += `<li style="animation-delay:.3s"><span class="k">3 Zurück</span><span class="v">${smallHTML(res, s)} <span class="arrow">→</span> <span class="cres">${bigHTML(res, s)}</span></span><span class="why">Das Komma rutscht wieder ${s.places} Stellen nach links.</span></li>`;
+      const R = KQ.op === '-' ? A - B : A + B, r = R * U[u].f, big = biggerUnit(KQ.ua, KQ.ub), opS = KQ.op === '-' ? '−' : '+';
+      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v">${grp(A)} ${u} ${opS} ${grp(B)} ${u} = <span class="cres">${grp(R)} ${u}</span></span><span class="why">Ohne Komma, ganz normal. Probe: ${KQ.op === '-' ? `${grp(R)} + ${grp(B)} = ${grp(A)}` : `${grp(R)} − ${grp(B)} = ${grp(A)}`} ✓</span></li>`;
+      if (big !== u){
+        const w = way(u, big);
+        h += `<li style="animation-delay:.3s"><span class="k">3 Zurück</span><span class="v">${fmt(r, u)} <span class="arrow">→</span> <span class="cres">${fmt(r, big)}</span></span><span class="why">${u} → ${big}: ${stufen(w.n)} rauf, ${w.chain}. Das Komma rutscht ${dig(w.F)} ${dig(w.F) === 1 ? 'Stelle' : 'Stellen'} nach links.</span></li>`;
+      }
     }
     ol.innerHTML = h;
   }
-  PRESETS.forEach(([sys, a, op, b]) => {
-    const s = SYS[sys], c = document.createElement('button');
-    c.type = 'button'; c.className = 'chip';
-    c.textContent = `${fmtIn(a, s)} ${s.big} ${op === '-' ? '−' : '+'} ${fmtIn(b, s)} ${s.big}`;
-    c.addEventListener('click', () => { Object.assign(CV, {sys, a, b, op}); syncInputs(); drawConv(); });
-    $('#conv-chips').appendChild(c);
+  KQ_EX.forEach(ex => {
+    const [sys, a, ua, op, b, ub] = ex, c = document.createElement('button');
+    c.type = 'button'; c.className = 'chip'; c.textContent = `${a} ${ua} ${opSym(op)} ${b} ${ub}${op === '?' ? '?' : ''}`;
+    c.addEventListener('click', () => { [KQ.sys, KQ.a, KQ.ua, KQ.op, KQ.b, KQ.ub] = ex; kqSys(); kqSync(); kqDraw(); });
+    $('#kq-chips').appendChild(c);
   });
   ['ia', 'ib'].forEach(id => $('#' + id).addEventListener('input', e => {
     e.target.value = e.target.value.replace(/[^\d,.]/g, '').slice(0, 8);
-    CV[id === 'ia' ? 'a' : 'b'] = e.target.value; drawConv();
+    KQ[id === 'ia' ? 'a' : 'b'] = e.target.value; kqDraw();
   }));
-  $('#op-minus').addEventListener('click', () => { CV.op = '-'; syncInputs(); drawConv(); });
-  $('#op-plus').addEventListener('click', () => { CV.op = '+'; syncInputs(); drawConv(); });
+  ['ua', 'ub'].forEach(id => $('#' + id).addEventListener('change', e => { KQ[id] = e.target.value; kqDraw(); }));
+  $$('.opbtn').forEach(b => b.addEventListener('click', () => { KQ.op = b.dataset.op; kqSync(); kqDraw(); }));
 
   // ---------- tickets ----------
   const TK = {A:2, K:4, r:2, step:0};
@@ -362,7 +673,7 @@ function chime(){
   function drawTk(){
     const p = kidPrice(), n = TK.A * TK.r + TK.K, T = p * n, ap = TK.r * p;
     $('#vA').textContent = TK.A; $('#vK').textContent = TK.K;
-    document.querySelectorAll('#rsel .tab').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === TK.r));
+    $$('#rsel .tab').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === TK.r));
     $('#tk-story').textContent = `${TK.A} Erwachsene und ${TK.K} Kinder fahren mit der Bahn. Die Fahrt kostet insgesamt ${T} €. Kinder zahlen ${rName(TK.r)}. Wie teuer ist die Fahrkarte für einen Erwachsenen?`;
     $('#tk-total').textContent = `${T} € zusammen`;
     const tk = $('#tk'); tk.className = `tk s${TK.step}`;
@@ -377,7 +688,6 @@ function chime(){
     for (let i = 0; i < TK.K; i++) h += `<div class="grp kid" style="flex:1 1 0"><span class="cell">${TK.step >= 2 ? p + ' €' : 'Kind'}</span></div>`;
     tk.innerHTML = h;
     tk.setAttribute('aria-label', `${TK.A} Erwachsenen-Karten und ${TK.K} Kinder-Karten`);
-
     const out = [];
     if (TK.step >= 1) out.push(`<p class="big"><span class="cbig">1 Umrechnen:</span> Eine Erwachsenen-Karte kostet so viel wie ${TK.r} Kinder-Karten. ${TK.A} Erwachsene sind also ${TK.A} · ${TK.r} = ${TK.A * TK.r} Kinder-Karten. Zusammen mit den ${TK.K} Kindern: <b>${n} Kinder-Karten</b>.</p>`);
     if (TK.step >= 2) out.push(`<p class="big"><span class="cbig">2 Rechnen:</span> ${n} gleiche Karten kosten ${T} €. ${T} € : ${n} = <b>${p} €</b> für eine Kinder-Karte.</p>`);
@@ -388,94 +698,150 @@ function chime(){
     nb.disabled = TK.step === 3;
     nb.classList.toggle('nudge', TK.step < 3);
   }
-  document.querySelectorAll('.tk-ctl .stepper button').forEach(b => b.addEventListener('click', () => {
+  $$('.tk-ctl .stepper button').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.k; TK[k] = clamp(TK[k] + +b.dataset.d, k === 'A' ? 1 : 0, k === 'A' ? 3 : 6); TK.step = 0; drawTk();
   }));
-  document.querySelectorAll('#rsel .tab').forEach(b => b.addEventListener('click', () => { TK.r = +b.dataset.r; TK.step = 0; drawTk(); }));
+  $$('#rsel .tab').forEach(b => b.addEventListener('click', () => { TK.r = +b.dataset.r; TK.step = 0; drawTk(); }));
   $('#tk-next').addEventListener('click', () => { TK.step = Math.min(3, TK.step + 1); drawTk(); });
   $('#tk-reset').addEventListener('click', () => { TK.step = 0; drawTk(); });
 
   // ---------- quiz ----------
-  const euro = ct => bigStr(ct, SYS.geld);
+  // calc: a (ua) op b (ub), answer in ask. conv: a from ua into ask. cmp: which is more.
   const nonRound = (lo, hi) => { let v; do { v = rint(lo, hi); } while (v % 10 === 0); return v; };
-  const TEMPLATES = [
-    {id:'bahn', fixed:true, gen:() => ticket(2, 4, 2, 12)},
-    {id:'eis', fixed:true, gen:() => moneyLeft(500, 78)},
-    {id:'eis2', gen:() => { const A = rint(3, 20) * 100; return moneyLeft(A, nonRound(25, A - 60)); }},
-    {id:'rueck', gen:() => {
-      const A = pick([1000, 2000, 5000]), B = nonRound(Math.round(A * 0.3), A - 55), s = SYS.geld;
-      return {text:`Tim bezahlt ein Buch für ${euro(B)} mit einem ${A / 100}-€-Schein. Wie viel Rückgeld bekommt er?`, sys:s, answerBig:true, ans:A - B,
-        conv:`${euro(A)} = ${A} ct und ${euro(B)} = ${B} ct`, calc:`${A} ct − ${B} ct`, probe:`Probe: ${euro(A - B)} + ${euro(B)} = ${euro(A)} ✓`};
-    }},
-    {id:'heft', gen:() => {
-      const X = nonRound(105, 495), Y = nonRound(55, 395), s = SYS.geld;
-      return {text:`Ein Heft kostet ${euro(X)}, ein Stift ${euro(Y)}. Wie viel kostet beides zusammen?`, sys:s, answerBig:true, ans:X + Y,
-        conv:`${euro(X)} = ${X} ct und ${euro(Y)} = ${Y} ct`, calc:`${X} ct + ${Y} ct`, probe:`Probe: ${euro(X + Y)} − ${euro(Y)} = ${euro(X)} ✓`};
-    }},
-    {id:'brett', gen:() => {
-      const A = rint(2, 4) * 100, B = nonRound(15, 95), s = SYS.laenge;
-      return {text:`Ein Brett ist ${A / 100} m lang. Tom sägt ${B} cm ab. Wie viele Zentimeter ist der Rest lang?`, sys:s, answerBig:false, ans:A - B,
-        conv:`${A / 100} m = ${A} cm`, calc:`${A} cm − ${B} cm`, probe:`Probe: ${A - B} cm + ${B} cm = ${A} cm ✓`};
-    }},
-    {id:'sprung', gen:() => {
-      const B = rint(150, 240), A = B + rint(12, 70), s = SYS.laenge;
-      return {text:`Mia springt ${bigStr(A, s)} weit, Ben ${bigStr(B, s)}. Wie viele Zentimeter weiter springt Mia?`, sys:s, answerBig:false, ans:A - B,
-        conv:`${bigStr(A, s)} = ${A} cm und ${bigStr(B, s)} = ${B} cm`, calc:`${A} cm − ${B} cm`, probe:`Probe: ${B} cm + ${A - B} cm = ${A} cm ✓`};
-    }},
-    {id:'mehl', gen:() => {
-      const A = pick([1000, 2000]), B = rint(3, 17) * 50, s = SYS.gewicht;
-      return {text:`In der Tüte sind ${A / 1000} kg Mehl. Für einen Kuchen braucht man ${B} g. Wie viel Gramm Mehl bleiben übrig?`, sys:s, answerBig:false, ans:A - B,
-        conv:`${A / 1000} kg = ${A} g`, calc:`${A} g − ${B} g`, probe:`Probe: ${A - B} g + ${B} g = ${A} g ✓`};
-    }},
-    {id:'bahn2', gen:() => ticket(rint(1, 3), rint(1, 5), 2, rint(4, 15))},
-    {id:'zoo', gen:() => ticket(rint(1, 2), rint(2, 6), 3, rint(2, 6), 'Zoo')},
-    {id:'flaschen', gen:() => {
-      const G = rint(1, 4), K = rint(1, 5), small = rint(1, 3), n = 2 * G + K, L = n * small;
-      return {text:`Eine große Flasche fasst so viel wie 2 kleine. ${G} große und ${K} kleine Flaschen fassen zusammen ${L} Liter. Wie viele Liter fasst eine kleine Flasche?`,
-        units:['kleine Flaschen', 'große Flaschen'], unitWhy:'Eine große Flasche sind 2 kleine. In kleinen Flaschen gibt es kein Komma.', answerUnit:'Liter', ans:small,
-        conv:`${G} große = ${2 * G} kleine Flaschen, zusammen ${n} kleine Flaschen`, calc:`${L} Liter : ${n}`, probe:`Probe: ${n} · ${small} Liter = ${L} Liter ✓`};
-    }}
+  function mkCalc(text, a, ua, op, b, ub, ask){
+    const cu = commonUnit(a, ua, b, ub);
+    return {kind:'calc', sys:U[ua].s, text, a, ua, op, b, ub, ask, cu, ans:op === '-' ? a - b : a + b};
+  }
+  const GEN = {
+    geld:[
+      () => { const A = rint(2, 10) * 100, B = nonRound(25, 95); return mkCalc(`Lea hat ${A / 100} €. Sie kauft ein Eis für ${B} ct. Wie viel Geld bleibt übrig? Antworte in Euro.`, A, '€', '-', B, 'ct', '€'); },
+      () => { const A = pick([10, 20, 50]), B = nonRound(A * 25, A * 100 - 55); return mkCalc(`Tim bezahlt ein Buch für ${fmt(B, '€')} mit einem ${A}-€-Schein. Wie viel Rückgeld bekommt er?`, A * 100, '€', '-', B, '€', '€'); },
+      () => { const X = nonRound(105, 495), Y = nonRound(35, 95); return mkCalc(`Ein Heft kostet ${fmt(X, '€')}, ein Radiergummi ${Y} ct. Wie viel kostet beides zusammen? Antworte in Euro.`, X, '€', '+', Y, 'ct', '€'); },
+    ],
+    laenge:[
+      () => { const A = rint(2, 4) * 1000 + pick([0, 500]), B = nonRound(15, 95); return mkCalc(`Ein Brett ist ${fmt(A, 'm')} lang. Tom sägt ${B} cm ab. Wie viele Zentimeter ist der Rest lang?`, A, 'm', '-', B * 10, 'cm', 'cm'); },
+      () => { const A = pick([1200, 1500, 1800, 2400, 2500]), B = rint(3, 21) * 50; return mkCalc(`Der Schulweg ist ${fmt(A * 1000, 'km')} lang. Mia ist schon ${B} m gegangen. Wie viele Meter fehlen noch?`, A * 1000, 'km', '-', B * 1000, 'm', 'm'); },
+      () => { const A = rint(12, 18), B = rint(4, 9); return mkCalc(`Ein Bleistift ist ${A} cm lang. Beim Spitzen wird er ${B} mm kürzer. Wie viele Millimeter ist er jetzt lang?`, A * 10, 'cm', '-', B, 'mm', 'mm'); },
+      () => { const B = rint(150, 240), A = B + rint(12, 70); return mkCalc(`Mia springt ${fmt(A * 10, 'm')} weit, Ben ${fmt(B * 10, 'm')}. Wie viele Zentimeter weiter springt Mia?`, A * 10, 'm', '-', B * 10, 'm', 'cm'); },
+    ],
+    gewicht:[
+      () => { const A = pick([1000, 2000]), B = rint(3, 17) * 50; return mkCalc(`In der Tüte sind ${A / 1000} kg Mehl. Für einen Kuchen braucht man ${B} g. Wie viel Gramm Mehl bleiben übrig?`, A, 'kg', '-', B, 'g', 'g'); },
+      () => { const A = pick([1500, 2500, 3000, 4500]), B = rint(2, 9) * 100; return mkCalc(`Ein Lastwagen hat ${fmt(A * 1000, 't')} Sand geladen. Er lädt ${B} kg ab. Wie viele Kilogramm sind noch auf dem Lastwagen?`, A * 1000, 't', '-', B * 1000, 'kg', 'kg'); },
+      () => { const A = rint(8, 15) * 1000 + pick([0, 500]), B = rint(3, 9) * 100; return mkCalc(`Ein Koffer wiegt ${fmt(A, 'kg')}. Dazu kommt eine Tasche mit ${B} g. Wie viel wiegt beides zusammen? Antworte in Kilogramm.`, A, 'kg', '+', B, 'g', 'kg'); },
+    ],
+  };
+  function mkConv(a, ua, ask, text){ return {kind:'conv', sys:U[ua].s, a, ua, ask, ans:a, text:text || `Wie viele ${U[ask].w} sind ${fmt(a, ua)}?`}; }
+  const CONV_TRAP = [
+    () => mkConv(rint(1, 9) * 100, 'm', 'cm'),
+    () => { const k = rint(1, 3), g = pick([rint(2, 9), rint(11, 95)]); return mkConv(k * 1000 + g, 'kg', 'g', `Wie viele Gramm sind ${k} kg ${g} g?`); },
+    () => { const k = rint(1, 4), c = rint(1, 9); return mkConv(k * 1000 + c * 10, 'm', 'cm', `Wie viele Zentimeter sind ${k} m ${c} cm?`); },
+    () => mkConv(rint(1, 4) * 1000 + rint(1, 9) * 100, 'kg', 'g'),
   ];
-  function moneyLeft(A, B){
-    return {text:`Lea hat ${A / 100} €. Sie kauft ein Eis für ${euro(B)}. Wie viel Geld bleibt übrig?`, sys:SYS.geld, answerBig:true, ans:A - B,
-      conv:`${A / 100} € = ${A} ct und ${euro(B)} = ${B} ct`, calc:`${A} ct − ${B} ct`, probe:`Probe: ${euro(A - B)} + ${euro(B)} = ${euro(A)} ✓`};
+  const CONV_ANY = [
+    () => mkConv(rint(1, 4) * 1000 + nonRound(11, 99) * 10, 'm', 'cm'),
+    () => mkConv(rint(1, 9) * 100 + nonRound(1, 99), '€', 'ct'),
+    () => mkConv((rint(1, 5) * 1000 + rint(1, 9) * 100) * 1000, 'km', 'm'),
+    () => mkConv(nonRound(105, 499) * 10, 'cm', 'm'),
+    () => mkConv(rint(22, 98) * 50, 'g', 'kg'),
+    () => mkConv(nonRound(105, 999), 'ct', '€'),
+    () => mkConv(rint(25, 180) * 10, 'mm', 'cm'),
+  ];
+  function mkCmp(){
+    const sys = pick(['gewicht', 'laenge', 'geld', 'laenge2']);
+    let a, ua, b, ub;
+    if (sys === 'gewicht'){ a = rint(1, 3) * 1000 + pick([500, 50, 250]); ua = 'kg'; ub = 'g'; b = a + pick([-450, -50, 0, 50, 450]); }
+    else if (sys === 'laenge'){ a = pick([800, 1200, 1500, 2050]); ua = 'm'; ub = 'cm'; b = a + pick([-100, -50, 0, 50, 300]); }
+    else if (sys === 'laenge2'){ a = (rint(1, 3) * 1000 + pick([200, 500, 50])) * 1000; ua = 'km'; ub = 'm'; b = a + pick([-150, -50, 0, 50, 150]) * 1000; }
+    else { a = rint(1, 4) * 100 + pick([5, 50, 25]); ua = '€'; ub = 'ct'; b = a + pick([-30, -5, 0, 45]); }
+    const s = U[ua].s, W = CMPW[s];
+    const q = {gewicht:'Was ist schwerer', laenge:'Was ist länger', geld:'Was ist mehr Geld'}[s];
+    return {kind:'cmp', sys:s, a, ua, b, ub, cu:commonUnit(a, ua, b, ub), text:`${q}: ${fmt(a, ua)} oder ${fmt(b, ub)}?`, best:a > b ? 0 : a < b ? 1 : 2, eq:`Beides ${W[1]}`};
   }
-  function ticket(A, K, r, p, where){
-    const n = A * r + K, T = n * p, ap = r * p;
-    const text = where === 'Zoo'
-      ? `${A} Erwachsene und ${K} Kinder gehen in den Zoo. Der Eintritt kostet zusammen ${T} €. Kinder zahlen ein Drittel vom Preis. Wie viel kostet der Eintritt für einen Erwachsenen?`
-      : `${A === 1 ? 'Ein Erwachsener' : A + ' Erwachsene'} und ${K === 1 ? 'ein Kind' : K + ' Kinder'} fahren mit der Bahn. Die Fahrt kostet insgesamt ${T} €. Kinder zahlen den halben Preis. Wie teuer ist die Fahrkarte für einen Erwachsenen?`;
-    return {text, units:['Kinder-Karten', 'Erwachsenen-Karten'], unitWhy:`Eine Erwachsenen-Karte sind ${r} Kinder-Karten. So werden alle Karten gleich.`, answerUnit:'€', ans:ap,
-      conv:`${A} Erwachsene = ${A * r} Kinder-Karten, zusammen ${n} Kinder-Karten`, calc:`${T} € : ${n} = ${p} € pro Kinder-Karte. Dann · ${r}`,
-      probe:`Probe: ${A} · ${ap} € + ${K} · ${p} € = ${T} € ✓`};
-  }
+
   const ROUND = 10;
   let R = null, Q = null;
   function newRound(){
-    const fixed = TEMPLATES.filter(t => t.fixed), rest = TEMPLATES.filter(t => !t.fixed);
-    const picks = [...shuffle(rest), ...shuffle(rest)].slice(0, ROUND - fixed.length);
-    R = {tasks:[...fixed, ...picks].map(t => ({...t.gen(), firstOk:null})), i:0};
+    const g = shuffle(GEN.geld), l = shuffle(GEN.laenge), w = shuffle(GEN.gewicht);
+    const t = [pick(CONV_TRAP)(), g[0](), l[0](), mkCmp(), w[0](), pick(CONV_ANY)(), g[1](), mkCmp(), l[1](), w[1]()];
+    if (t[7].sys === t[3].sys) t[7] = mkCmp();
+    R = {tasks:t.map(x => ({...x, firstOk:null})), i:0};
     start();
   }
   function start(){
     const t = R.tasks[R.i];
-    const units = t.units || [t.sys.smallW, t.sys.bigW];
-    Q = {t, step:1, units:shuffle(units.map((u, i) => ({u, ok:i === 0})))};
+    let opts;
+    if (t.kind === 'conv'){
+      const w = way(t.ua, t.ask), other = w.sym === '·' ? ':' : '·', wf = w.F === 10 ? 100 : w.F / 10;
+      opts = [{t:`${w.sym} ${grp(w.F)}`, ok:true}, {t:`${other} ${grp(w.F)}`}, {t:`${w.sym} ${grp(wf)}`}];
+    } else {
+      const units = STAIR[t.sys], ci = units.indexOf(t.cu), big = biggerUnit(t.ua, t.ub);
+      const alt = big !== t.cu ? big : units[ci - 1] || units[ci + 1];
+      opts = [{t:`${U[t.cu].w} (${t.cu})`, ok:true}, {t:`${U[alt].w} (${alt})`}];
+    }
+    Q = {t, step:1, opts:shuffle(opts), c:t.kind === 'cmp' ? [{t:fmt(t.a, t.ua)}, {t:fmt(t.b, t.ub)}, {t:t.eq}] : null};
+    if (window.__geTest) window.__geTest(t);
     render();
   }
-  const ansUnit = t => t.answerUnit || (t.answerBig ? t.sys.big : t.sys.small);
+  function convLine(t){
+    const one = (v, u) => u === t.cu ? `${fmt(v, u)} bleibt` : `${fmt(v, u)} = ${fmt(v, t.cu)}`;
+    return t.ua === t.ub && t.ua !== t.cu ? `${fmt(t.a, t.ua)} = ${fmt(t.a, t.cu)} und ${fmt(t.b, t.ub)} = ${fmt(t.b, t.cu)}` : `${one(t.a, t.ua)}, ${one(t.b, t.ub)}`;
+  }
+  function stepWhy(t){
+    if (t.kind === 'conv'){
+      const w = way(t.ua, t.ask);
+      return `Von ${t.ua} zu ${t.ask}: ${stufen(w.n)} ${w.down ? 'runter. Runter heißt mal' : 'rauf. Rauf heißt geteilt'}: ${w.chain}.`;
+    }
+    return `Die kleinere Einheit, dann gibt es kein Komma. Umgerechnet: <b>${convLine(t)}</b>.`;
+  }
+  function miniStair(sys, list){
+    const units = STAIR[sys], idx = list.map(u => units.indexOf(u)), lo = Math.min(...idx), hi = Math.max(...idx);
+    return `<div class="mst" aria-hidden="true">` + units.map((u, k) =>
+      (k ? `<span class="mf${k > lo && k <= hi ? ' on' : ''}">↓·${grp(U[units[k - 1]].f / U[u].f)}</span>` : '') + `<span class="mu${k >= lo && k <= hi ? ' on' : ''}">${u}</span>`).join('') + `</div>`;
+  }
+  function helpHTML(t){
+    let h = miniStair(t.sys, t.kind === 'conv' ? [t.ua, t.ask] : [t.ua, t.ub, t.cu, t.ask || t.cu]);
+    h += `<p>Runter heißt mal, rauf heißt geteilt.</p>`;
+    if (t.kind === 'conv'){
+      const big = TAB[t.ua] ? t.ua : TAB[t.ask] ? t.ask : null, small = big === t.ua ? t.ask : t.ua;
+      if (big && TAB[big].rd.includes(small)){
+        const wd = Math.max(0, num(t.a, big).split(',')[1] ? num(t.a, big).split(',')[1].length : 0);
+        h += `<div class="ptw">${tableHTML(t.a, big, wd, small, 3, true)}</div><p>So steht ${fmt(t.a, t.ua)} in der Stellenwerttafel. ${big === t.ua ? `Lies bis zur Spalte ${small}.` : `Vor dem Komma steht alles bis zur Spalte ${big}.`}</p>`;
+      }
+      const w = way(t.ua, t.ask);
+      h += `<p>Rechne: <b>${num(t.a, t.ua)} ${w.sym} ${grp(w.F)}</b>.</p>`;
+    } else {
+      h += `<p><b>1.</b> Gleiche Einheit: ${convLine(t)}.</p>`;
+      if (t.kind === 'cmp') h += `<p><b>2.</b> Jetzt vergleiche die Zahlen in ${t.cu}.</p>`;
+      else {
+        h += `<p><b>2.</b> Rechne: <b>${grp(t.a / U[t.cu].f)} ${t.cu} ${t.op === '-' ? '−' : '+'} ${grp(t.b / U[t.cu].f)} ${t.cu}</b>.</p>`;
+        if (t.ask !== t.cu){ const w = way(t.cu, t.ask); h += `<p><b>3.</b> Zurück in ${U[t.ask].w}: ${w.chain}. Das Komma rutscht ${dig(w.F)} ${dig(w.F) === 1 ? 'Stelle' : 'Stellen'} nach links.</p>`; }
+      }
+    }
+    return h;
+  }
+  function probe(t){
+    if (t.kind === 'conv') return `Probe auf der Treppe zurück: ${fmt(t.ans, t.ask)} = ${fmt(t.a, t.ua)} ✓`;
+    if (t.kind === 'cmp'){ const A = t.a / U[t.cu].f, B = t.b / U[t.cu].f; return `${grp(A)} ${t.cu} ${A > B ? '>' : A < B ? '<' : '='} ${grp(B)} ${t.cu} ✓`; }
+    const A = t.a / U[t.cu].f, B = t.b / U[t.cu].f, Rr = t.ans / U[t.cu].f;
+    return `Probe: ${t.op === '-' ? `${grp(Rr)} ${t.cu} + ${grp(B)} ${t.cu} = ${grp(A)} ${t.cu}` : `${grp(Rr)} ${t.cu} − ${grp(B)} ${t.cu} = ${grp(A)} ${t.cu}`} ✓`;
+  }
   function render(){
     const t = Q.t;
-    let h = `<p class="task">${t.text}</p><h3>1. In welche Einheit rechnest du alles um?</h3><div class="ops">${Q.units.map((o, i) =>
-      `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-i="${i}"${Q.step > 1 ? ' disabled' : ''}>${o.u}</button>`).join('')}</div>`;
+    const q1 = t.kind === 'conv' ? `1. Von ${t.ua} zu ${t.ask}: Was rechnest du?` : '1. In welche Einheit rechnest du alles um?';
+    let h = `<p class="task">${t.text}</p><h3>${q1}</h3><div class="ops${Q.opts.length === 3 ? ' three' : ''}">${Q.opts.map((o, i) =>
+      `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-i="${i}"${Q.step > 1 || o.state === 'wrong' ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>`;
     h += `<p class="say ${Q.uCls || ''}">${Q.uMsg || ''}</p>`;
     if (Q.step >= 2){
-      h += `<h3>2. Rechnen und 3. zurückrechnen</h3><div class="calc"><span>Antwort:</span><input id="ain" inputmode="decimal" autocomplete="off" aria-label="Antwort"${Q.step === 3 ? ' disabled' : ''} value="${Q.last || ''}"><span class="u">${ansUnit(t)}</span></div>`;
-      if (Q.step === 2) h += `<div class="controls"><button class="btn" id="acheck" type="button">Prüfen</button><button class="btn ghost" id="atip" type="button">Tipp</button></div>`;
-      h += `<p class="say" id="tip"${Q.tip ? '' : ' hidden'}>Rechne: <b>${t.calc}</b>.${t.answerBig ? ` Dann zurück in ${t.sys.bigW}: Komma ${t.sys.places} Stellen nach links.` : ''}</p>`;
+      if (t.kind === 'cmp'){
+        h += `<h3>2. Vergleichen</h3><div class="ops three">${Q.c.map((o, i) => `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-c="${i}"${Q.step === 3 || o.state === 'wrong' ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>`;
+      } else {
+        h += `<h3>${t.kind === 'conv' ? '2. Umrechnen' : '2. Rechnen und 3. zurückrechnen'}</h3><div class="calc"><span>Antwort:</span><input id="ain" inputmode="decimal" autocomplete="off" aria-label="Antwort in ${U[t.ask].w}"${Q.step === 3 ? ' disabled' : ''} value="${Q.last || ''}"><span class="u">${t.ask}</span></div>`;
+      }
+      if (Q.step === 2) h += `<div class="controls">${t.kind !== 'cmp' ? '<button class="btn" id="acheck" type="button">Prüfen</button>' : ''}<button class="btn ghost" id="atip" type="button"${Q.show ? ' disabled' : ''}>Zeig's mir</button></div>`;
+      if (Q.show) h += `<div class="help">${helpHTML(t)}</div>`;
       h += `<p class="say ${Q.aCls || ''}" id="asay" aria-live="polite">${Q.aMsg || ''}</p>`;
     }
-    if (Q.step === 3) h += `<p class="probe">${t.probe}</p><div class="controls"><button class="btn" id="next" type="button">${R.i + 1 < ROUND ? 'Nächste Aufgabe' : 'Fertig'}</button></div>`;
+    if (Q.step === 3) h += `<p class="probe">${probe(t)}</p><div class="controls"><button class="btn" id="next" type="button">${R.i + 1 < ROUND ? 'Nächste Aufgabe' : 'Fertig'}</button></div>`;
     $('#qbody').innerHTML = h;
     wire(); top();
   }
@@ -484,50 +850,53 @@ function chime(){
     $('#qscore').textContent = `Beim ersten Versuch richtig: ${R.tasks.filter(x => x.firstOk).length}`;
     $('#qbar').style.width = `${(R.i + (Q && Q.step === 3 ? 1 : 0)) / ROUND * 100}%`;
   }
-  function parseAns(str, t){
-    if (t.answerBig) return toSmall(str, t.sys);
-    const x = parseFloat(String(str).replace(',', '.'));
-    return isNaN(x) ? NaN : Math.round(x * 100) / 100;
+  const firstTry = ok => { if (R.tasks[R.i].firstOk === null) R.tasks[R.i].firstOk = ok; };
+  function solved(msg){
+    chime(); Q.step = 3; Q.aCls = 'ok'; Q.aMsg = msg; render();
+    const nx = $('#next'); if (nx) nx.focus({preventScroll:true});
   }
   function wire(){
-    document.querySelectorAll('#qbody .op').forEach(b => b.addEventListener('click', () => {
+    const t = Q.t;
+    $$('#qbody [data-i]').forEach(b => b.addEventListener('click', () => {
       if (Q.step !== 1) return;
-      const o = Q.units[+b.dataset.i], t = Q.t;
-      const why = t.unitWhy || `${rule(t.sys)} In ${t.sys.smallW} gibt es kein Komma.`;
+      const o = Q.opts[+b.dataset.i];
       if (o.ok){
-        o.state = 'right'; Q.step = 2; Q.uCls = 'ok'; Q.uMsg = `Genau! ${why}<br>Umgerechnet: <b>${t.conv}</b>.`;
+        o.state = 'right'; Q.step = 2; Q.uCls = 'ok'; Q.uMsg = `Genau! ${stepWhy(t)}`;
         render(); const ain = $('#ain'); if (ain) ain.focus({preventScroll:true});
       } else {
-        o.state = 'wrong'; Q.uCls = 'no'; Q.uMsg = `Das geht manchmal, aber dann bekommst du oft ein Komma. Nimm die kleinere Einheit. ${why}`;
+        o.state = 'wrong'; Q.uCls = 'no';
+        Q.uMsg = t.kind === 'conv' ? `Noch nicht. ${stepWhy(t)}` : `Das geht auch, aber dann bekommst du ein Komma. Nimm die kleinere Einheit.`;
         render();
       }
     }));
+    $$('#qbody [data-c]').forEach(b => b.addEventListener('click', () => {
+      if (Q.step !== 2) return;
+      const k = +b.dataset.c, ok = k === t.best; firstTry(ok);
+      if (ok){ Q.c[k].state = 'right'; return solved(`Richtig! In ${U[t.cu].w}: ${convLine(t)}.`); }
+      Q.c[k].state = 'wrong'; Q.aCls = 'no'; Q.aMsg = `Noch nicht. Schau nicht auf die Länge der Zahl, sondern rechne erst beides in ${t.cu} um.`; render();
+    }));
+    const tip = $('#atip');
+    if (tip) tip.addEventListener('click', () => { Q.show = true; firstTry(false); render(); });
     const ac = $('#acheck');
     if (ac){
-      const ain = $('#ain');
       ac.addEventListener('click', check);
-      ain.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
-      $('#atip').addEventListener('click', () => { Q.tip = true; $('#tip').hidden = false; });
+      $('#ain').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
     }
     const nx = $('#next');
     if (nx) nx.addEventListener('click', () => { R.i++; R.i < ROUND ? start() : finish(); });
   }
   function check(){
-    const ain = $('#ain'), t = Q.t, v = parseAns(ain.value, t), say = $('#asay');
-    if (isNaN(v)){ say.className = 'say no'; say.textContent = 'Schreib zuerst deine Antwort ins Kästchen.'; return; }
-    const ok = v === t.ans;
-    if (R.tasks[R.i].firstOk === null) R.tasks[R.i].firstOk = ok;
-    if (ok){
-      chime(); Q.step = 3; Q.last = ain.value; Q.aCls = 'ok'; Q.aMsg = 'Richtig!'; render();
-      const nx = $('#next'); if (nx) nx.focus({preventScroll:true});
-    } else {
-      let msg = 'Noch nicht. Tipp auf „Tipp“, wenn du Hilfe brauchst.';
-      if (t.sys && t.answerBig && v === t.ans * t.sys.f) msg = `Fast! Das ist die Zahl in ${t.sys.smallW}. Gefragt ist ${t.sys.bigW}: Komma ${t.sys.places} Stellen nach links.`;
-      if (t.units && t.units[0] === 'Kinder-Karten' && v * 2 === t.ans) msg = 'Fast! Das ist der Preis für eine Kinder-Karte. Gefragt ist die Erwachsenen-Karte.';
-      if (t.units && t.units[0] === 'Kinder-Karten' && v * 3 === t.ans) msg = 'Fast! Das ist der Preis für ein Kind. Gefragt ist ein Erwachsener.';
-      Q.aCls = 'no'; Q.aMsg = msg; say.className = 'say no'; say.textContent = msg; ain.select();
-    }
-    top();
+    const ain = $('#ain'), t = Q.t, raw = ain.value.trim();
+    if (!raw){ Q.aCls = 'no'; Q.aMsg = 'Schreib zuerst deine Antwort ins Kästchen.'; return render(); }
+    const v = parseQ(raw, t.ask), ok = v === t.ans;
+    firstTry(ok); Q.last = raw;
+    if (ok) return solved(`Richtig! ${fmt(t.ans, t.ask)}.`);
+    let msg = 'Noch nicht. Tipp auf „Zeig\'s mir“, wenn du Hilfe brauchst.';
+    const other = STAIR[t.sys].find(u => u !== t.ask && parseQ(raw, u) === t.ans);
+    if (other) msg = `Fast! ${raw} ist die Zahl in ${U[other].w}. Gefragt ist ${U[t.ask].w}. ${(() => { const w = way(other, t.ask); return `Von ${other} zu ${t.ask}: ${w.chain}.`; })()}`;
+    else if (isNaN(v)) msg = dig(U[t.ask].f) ? `Bei ${t.ask} gehen höchstens ${dig(U[t.ask].f)} Stellen nach dem Komma.` : `Bei ${t.ask} gibt es kein Komma.`;
+    Q.aCls = 'no'; Q.aMsg = msg; render();
+    const a2 = $('#ain'); if (a2) a2.select();
   }
   function finish(){
     const ok = R.tasks.filter(x => x.firstOk).length;
@@ -536,7 +905,9 @@ function chime(){
     $('#again').addEventListener('click', newRound);
   }
 
-  drawSys(); syncInputs(); drawConv();
+  stSys(); stStart(ST_EX.laenge[0]);
+  ptDraw();
+  kqSys(); kqSync(); kqDraw();
   drawTk();
   newRound();
 })();

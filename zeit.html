@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zeit rechnen</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Layout: same Karopapier world. Hero = the 60-trap (minute boxes vs cent boxes), the Zeit-Treppe, Zeitspannen on a step-by-step Zeitstrahl, rule cards, 10-task round. */
+:root{
+  --paper:#fbfcff; --grid:#e3e9f5; --ink:#1a2342; --ink-soft:#56607c;
+  --pen:#2447c9; --pen-ink:#ffffff; --card:#ffffff; --line:#cdd6ea;
+  --ca:#2447c9; --cb:#d9480f; --gap:#7656d4; --jump:#1f8a4c;
+  --min:#3b6fd8; --add:#e08a1e; --eur:#c9a227;
+  --ok:#1f8a4c; --no:#c2410c;
+  --display:"Bricolage Grotesque","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#17241e; --grid:#20322a; --ink:#eef4ef; --ink-soft:#a7b8ae;
+    --pen:#9db8ff; --pen-ink:#0f1830; --card:#1e2f27; --line:#33493e;
+    --ca:#9db8ff; --cb:#ff9a62; --gap:#b9a4ff; --jump:#5fd08d;
+    --min:#7fa6ff; --add:#ffb35c; --eur:#e8c95a;
+    --ok:#5fd08d; --no:#ff9a62; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#17241e; --grid:#20322a; --ink:#eef4ef; --ink-soft:#a7b8ae;
+  --pen:#9db8ff; --pen-ink:#0f1830; --card:#1e2f27; --line:#33493e;
+  --ca:#9db8ff; --cb:#ff9a62; --gap:#b9a4ff; --jump:#5fd08d;
+  --min:#7fa6ff; --add:#ffb35c; --eur:#e8c95a;
+  --ok:#5fd08d; --no:#ff9a62; color-scheme:dark;
+}
+body{
+  margin:0; background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px;
+  color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
+}
+[hidden]{display:none!important}
+.wrap{
+  max-width:980px; margin:0 auto; display:grid; gap:44px;
+  padding-block:28px 72px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--display); text-wrap:balance; margin:0; line-height:1.08}
+h1{font-size:clamp(38px,7vw,58px); font-weight:800; letter-spacing:-.02em}
+h2{font-size:clamp(24px,4vw,32px); font-weight:750}
+h3{font-size:20px; font-weight:750}
+p{margin:0}
+a{color:var(--pen)}
+.lede{font-size:19px; color:var(--ink-soft); max-width:54ch; margin-top:10px}
+.eyebrow{font:700 13px/1 var(--body); letter-spacing:.09em; text-transform:uppercase; color:var(--pen)}
+.sec-head{display:grid; gap:10px; max-width:62ch}
+.hint-line{color:var(--ink-soft); font-size:15px}
+.card{
+  background:var(--card); border:1.5px solid var(--line); border-radius:22px;
+  box-shadow:5px 5px 0 var(--line); padding:clamp(18px,3.5vw,32px); min-width:0;
+  display:grid; gap:18px;
+}
+.out{font-size:19px; max-width:62ch; min-height:1.6em}
+.out b{font-family:var(--display)}
+.c-min{color:var(--min)} .c-eur{color:var(--eur)}
+
+/* boxes: one hour = 60 boxes, one euro = 100 boxes */
+.cmp{display:flex; flex-wrap:wrap; gap:18px 34px; align-items:flex-end}
+.box{display:grid; gap:8px; justify-items:start}
+.box .cap{font:750 18px/1.2 var(--display)}
+.hg{--c:14px; display:grid; grid-template-columns:repeat(10,var(--c)); gap:2px}
+.hg i{width:var(--c); height:var(--c); border-radius:3px; background:color-mix(in srgb,var(--ink) 5%,transparent); border:1px solid var(--line); box-sizing:border-box}
+.hg i.f{background:var(--min); border-color:var(--min)}
+.hg i.x{background:var(--add); border-color:var(--add)}
+.hg i.e{background:var(--eur); border-color:var(--eur)}
+.hg i.r{background:transparent; border:1.5px dashed var(--no)}
+.hg i.new{animation:pop .3s both}
+@keyframes pop{from{transform:scale(.2); opacity:0}}
+.grids{display:flex; flex-wrap:wrap; gap:16px 22px; min-height:130px; align-items:flex-start}
+.gwrap{display:grid; gap:6px}
+.gwrap .gl{font:700 15px/1 var(--display); color:var(--ink-soft)}
+.gwrap .gl b{color:var(--ink)}
+
+.chips{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.chips .lbl{font-size:14px; color:var(--ink-soft)}
+.chip{
+  font:600 15px/1 var(--display); color:var(--ink); background:var(--paper);
+  border:1.5px solid var(--line); border-radius:999px; padding:8px 13px; cursor:pointer;
+}
+.chip:hover,.chip.sel{border-color:var(--pen); color:var(--pen)}
+
+/* Zeit-Treppe */
+.stairs{display:grid; grid-template-columns:repeat(7,auto); justify-content:start; align-items:start; gap:0 6px}
+.st{
+  margin-top:calc(var(--lvl) * 34px); min-width:84px; padding:12px 10px; border-radius:14px; text-align:center;
+  background:var(--paper); border:2px solid var(--line); display:grid; gap:2px;
+}
+.st b{font:800 22px/1.1 var(--display)}
+.st span{font-size:14px; color:var(--ink-soft)}
+.sa{margin-top:calc(var(--lvl) * 34px + 6px); display:grid; gap:2px; text-align:center; font:750 15px/1.2 var(--display); color:var(--ink-soft); padding-top:4px}
+.sa .dn,.sa .up{padding:2px 6px; border-radius:8px}
+.sa.on-dn .dn{background:color-mix(in srgb,var(--jump) 20%,transparent); color:var(--jump)}
+.sa.on-up .up{background:color-mix(in srgb,var(--cb) 18%,transparent); color:var(--cb)}
+.extra{font:700 17px/1.4 var(--display)}
+
+/* time line */
+.tlw{width:100%; min-width:0}
+.tl{display:block; width:100%; height:auto; overflow:visible}
+.tl text{font-family:var(--display); text-anchor:middle}
+.tl .axis{stroke:var(--ink); stroke-width:2.5}
+.tl .tick{stroke:var(--ink-soft); stroke-width:1.3}
+.tl .tick.maj{stroke:var(--ink); stroke-width:2.2}
+.tl .hl{font-size:14px; font-weight:600; fill:var(--ink-soft)}
+.tl .gapr{fill:color-mix(in srgb,var(--gap) 26%,transparent)}
+.tl .arc{fill:none; stroke:var(--jump); stroke-width:2.5}
+.tl .ah{fill:var(--jump)}
+.tl .al{font-size:16px; font-weight:800; fill:var(--jump)}
+.tl .pt{stroke:var(--card); stroke-width:3}
+.tl .pt.a{fill:var(--ca)} .tl .pt.b{fill:var(--cb)}
+.tl .pl{font-size:18px; font-weight:800}
+.tl .pl.a{fill:var(--ca)} .tl .pl.b{fill:var(--cb)}
+.jl{margin:0; padding-left:1.3em; display:grid; gap:4px; font-size:18px}
+.jl li::marker{color:var(--jump); font-weight:800}
+
+/* rules */
+.rules{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px}
+.rule{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:18px; display:grid; gap:10px; align-content:start; min-width:0}
+.rule .kind{font:700 13px/1 var(--body); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft)}
+.rule .verdict{font:800 22px/1.2 var(--display)}
+.rule p{font-size:16px}
+.rule b{font-family:var(--display)}
+
+/* trainer */
+.qtop{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font:700 15px/1 var(--display); color:var(--ink-soft)}
+.bar-p{height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:8px}
+.bar-p i{display:block; height:100%; width:0; background:var(--pen); border-radius:99px; transition:width .3s}
+.task{font-size:clamp(20px,3vw,24px); line-height:1.45; max-width:46ch; font-weight:700}
+.calc{display:flex; flex-wrap:wrap; align-items:center; gap:.3em .35em; font:750 clamp(24px,4.6vw,36px)/1.2 var(--display); font-variant-numeric:tabular-nums}
+.calc input{
+  font:inherit; color:var(--pen); width:2.9ch; text-align:center; padding:2px 4px;
+  background:var(--paper); border:2.5px solid var(--line); border-radius:12px; outline:none;
+}
+.calc input.w4{width:3.8ch}
+.calc input:focus-visible{border-color:var(--pen)}
+.calc input:disabled{color:var(--ok); border-color:var(--ok)}
+.calc .u{color:var(--ink-soft)}
+.plan{border-collapse:collapse; font:700 18px/1.2 var(--display); font-variant-numeric:tabular-nums}
+.plan caption{text-align:left; font:700 14px/1 var(--body); color:var(--ink-soft); letter-spacing:.06em; text-transform:uppercase; padding-bottom:8px}
+.plan td{padding:8px 16px 8px 0; border-top:1.5px dashed var(--line)}
+.plan td:last-child{text-align:right; padding-right:0}
+.plan tr.hit td{color:var(--pen)}
+.say{font-size:19px; min-height:1.6em; max-width:62ch}
+.say b{font-family:var(--display)}
+.say.ok{color:var(--ok)} .say.no{color:var(--no)}
+.done{font:750 clamp(26px,5vw,38px)/1.15 var(--display)}
+.stage{display:grid; gap:16px}
+.controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+/* Pulsing ring on the button that reveals the next step. */
+.nudge:not(:disabled){animation:nudge 1.8s ease-out infinite}
+@keyframes nudge{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pen) 55%,transparent)}70%,100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--pen) 0%,transparent)}}
+.btn{
+  font:700 19px/1 var(--display); border-radius:14px; padding:14px 22px; cursor:pointer;
+  border:2px solid var(--pen); background:var(--pen); color:var(--pen-ink);
+}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent; color:var(--pen)}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--pen); outline-offset:2px}
+
+footer{color:var(--ink-soft); font-size:15px; display:flex; flex-wrap:wrap; gap:6px 18px}
+
+@media (max-width:760px){
+  .rules{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .btn{font-size:17px; padding:12px 18px}
+  .hg{--c:12px}
+  .stairs{grid-template-columns:minmax(0,1fr); gap:4px}
+  .st{margin-top:0; margin-left:calc(var(--lvl) * 26px); justify-self:start; display:flex; gap:10px; align-items:baseline; padding:8px 14px}
+  .sa{margin-top:0; margin-left:calc(var(--lvl) * 26px + 34px); display:flex; gap:10px; padding:0}
+  .plan{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important; animation:none!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Umrechnen</div>
+    <h1>Zeit rechnen</h1>
+    <p class="lede">Bei der Zeit ist eine Sache anders als beim Geld: Eine Stunde hat 60 Minuten, nicht 100. Wer das weiß, tappt in keine Falle.</p>
+  </header>
+
+  <section class="card" aria-labelledby="x-title">
+    <div class="sec-head">
+      <div class="eyebrow">Die 60-Falle</div>
+      <h2 id="x-title">Eine Stunde hat 60 Kästchen</h2>
+      <p>Ein Euro hat 100 Cent. Eine Stunde hat nur 60 Minuten. Darum rechnet man bei der Zeit anders als beim Geld.</p>
+    </div>
+    <div class="cmp" aria-hidden="true">
+      <div class="box"><div class="hg" id="eur"></div><span class="cap c-eur">1 € = 100 ct</span></div>
+      <div class="box"><div class="hg" id="hour"></div><span class="cap c-min">1 h = 60 min</span></div>
+    </div>
+    <div class="chips" id="x-chips"><span class="lbl">Probier:</span></div>
+    <div class="grids" id="x-grids" aria-hidden="true"></div>
+    <p class="out" id="x-out" aria-live="polite"></p>
+    <div class="controls"><button class="btn nudge" type="button" id="x-next">Weiter</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="t-title">
+    <div class="sec-head">
+      <div class="eyebrow">Die Zeit-Treppe</div>
+      <h2 id="t-title">Runter mal, rauf geteilt</h2>
+      <p>Von einer großen Einheit zur kleineren geht es die Treppe runter: mal. Zurück rauf: geteilt. Aber nicht mit 10 oder 100 wie bei Metern und Cent, sondern mit 24 und 60.</p>
+    </div>
+    <div class="stairs" id="stairs">
+      <div class="st" style="--lvl:0"><b>Tag</b><span>1 Tag</span></div>
+      <div class="sa" style="--lvl:0" data-a="0"><span class="dn">· 24 ↘</span><span class="up">↖ : 24</span></div>
+      <div class="st" style="--lvl:1"><b>h</b><span>Stunde</span></div>
+      <div class="sa" style="--lvl:1" data-a="1"><span class="dn">· 60 ↘</span><span class="up">↖ : 60</span></div>
+      <div class="st" style="--lvl:2"><b>min</b><span>Minute</span></div>
+      <div class="sa" style="--lvl:2" data-a="2"><span class="dn">· 60 ↘</span><span class="up">↖ : 60</span></div>
+      <div class="st" style="--lvl:3"><b>s</b><span>Sekunde</span></div>
+    </div>
+    <p class="extra">1 Woche = 7 Tage &nbsp;·&nbsp; 1 Jahr = 12 Monate = 365 Tage</p>
+    <div class="chips" id="t-chips"><span class="lbl">Probier:</span></div>
+    <p class="out" id="t-out" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="l-title">
+    <div class="sec-head">
+      <div class="eyebrow">Zeitpunkt und Zeitspanne</div>
+      <h2 id="l-title">Wie lange dauert das?</h2>
+      <p>Ein <b>Zeitpunkt</b> sagt, wann etwas passiert: 7:45 Uhr. Eine <b>Zeitspanne</b> sagt, wie lange es dauert: 1 h 35 min. Die Zeitspanne ist der Abstand zwischen zwei Zeitpunkten, genau wie bei <a href="abstand.html">Abstand</a>.</p>
+      <p class="hint-line">Rechne in Sprüngen: erst bis zur vollen Stunde, dann ganze Stunden, dann der Rest.</p>
+    </div>
+    <div class="chips" id="l-chips"><span class="lbl">Beispiel:</span></div>
+    <div class="tlw" id="l-line" aria-hidden="true"></div>
+    <div class="out" id="l-out" aria-live="polite"></div>
+    <div class="controls"><button class="btn nudge" type="button" id="l-next">Nächster Sprung</button></div>
+  </section>
+
+  <section aria-labelledby="rule-title">
+    <div class="sec-head">
+      <div class="eyebrow">Merke</div>
+      <h2 id="rule-title">Zeit rechnen ohne Falle</h2>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <span class="kind">Die 60-Falle</span>
+        <span class="verdict">1 h = 60 min, nicht 100.</span>
+        <p>Darum ist <b>1,5 h = 1 h 30 min</b>, nicht 1 h 50 min. Eine halbe Stunde ist die Hälfte von 60: 30 min.</p>
+        <p>¼ h = 15 min, ½ h = 30 min, ¾ h = 45 min. Und 1 h − 15 min = <b>45 min</b>, nicht 85.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Die Treppe</span>
+        <span class="verdict">Runter mal, rauf geteilt.</span>
+        <p>1 Tag = 24 h, 1 h = 60 min, 1 min = 60 s. 1 Woche = 7 Tage, 1 Jahr = 12 Monate.</p>
+        <p>Rauf heißt bündeln: 150 min sind zwei 60er-Päckchen und 30 übrig, also <b>2 h 30 min</b>.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Zeitpunkt oder Zeitspanne?</span>
+        <span class="verdict">Wann? oder Wie lange?</span>
+        <p>Zeitpunkt: Wann? <b>7:45 Uhr</b>, mit „Uhr“.</p>
+        <p>Zeitspanne: Wie lange? <b>1 h 35 min</b>, ohne „Uhr“.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Zeitspanne</span>
+        <span class="verdict">In Sprüngen rechnen.</span>
+        <p>Von 7:45 Uhr bis 9:20 Uhr: bis zur vollen Stunde <b>15 min</b>, dann <b>1 h</b> bis 9:00 Uhr, dann <b>20 min</b>. Zusammen 1 h 35 min.</p>
+        <p>Endzeit: vorwärts springen. Anfangszeit: rückwärts springen.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="q-title">
+    <div class="eyebrow">Jetzt du</div>
+    <h2 id="q-title">10 Aufgaben</h2>
+    <div>
+      <div class="qtop"><span id="qpos"></span><span id="qscore"></span></div>
+      <div class="bar-p"><i id="qbar"></i></div>
+    </div>
+    <div id="qbody" class="stage"></div>
+  </section>
+
+  <footer>
+    <a href="index.html">← Alle Übungen</a>
+    <span>Auch hier:</span>
+    <a href="abstand.html">Abstand</a>
+    <a href="gleiche-einheit.html">Gleiche Einheit</a>
+    <a href="rechengeschichten.html">Weiter: Rechengeschichten</a>
+  </footer>
+</main>
+
+<script>
+// Klang bei richtiger Antwort: zwei helle Töne, direkt im Browser erzeugt (keine Datei, keine Verbindung nach außen).
+let chimeCtx = null;
+function chime(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    chimeCtx = chimeCtx || new AC();
+    const c = chimeCtx; if (c.state === 'suspended') c.resume();
+    const t0 = c.currentTime + .01, out = c.createGain(); out.gain.value = .22; out.connect(c.destination);
+    [[880, 0], [1318.5, .11]].forEach(([f, d]) => [1, 2].forEach((h, k) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f * h;
+      g.gain.setValueAtTime(0, t0 + d);
+      g.gain.linearRampToValueAtTime(k ? .25 : 1, t0 + d + .01);
+      g.gain.exponentialRampToValueAtTime(.001, t0 + d + (k ? .25 : .6));
+      o.connect(g); g.connect(out); o.start(t0 + d); o.stop(t0 + d + .65);
+    }));
+  } catch (e) {}
+}
+</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const r5 = (a, b) => 5 * rnd(a / 5, b / 5);
+  const pad = n => String(n).padStart(2, '0');
+  const fT = t => { t = ((t % 1440) + 1440) % 1440; return `${Math.floor(t / 60)}:${pad(t % 60)}`; };
+  const fD = m => { const h = Math.floor(m / 60), r = m % 60; return h && r ? `${h} h ${r} min` : h ? `${h} h` : `${r} min`; };
+  // the "wrong" way: treat 9:20 like the number 920
+  const dec = t => Math.floor(t / 60) * 100 + t % 60;
+
+  // ---------- boxes ----------
+  function boxes(n, cls){ return Array.from({length:n}, () => `<i class="${cls}"></i>`).join(''); }
+  $('#eur').innerHTML = boxes(100, 'e');
+  $('#hour').innerHTML = boxes(60, 'f');
+  // spec: {n, fill, extra, minus}; prev: spec before (to animate new boxes)
+  function gridsHTML(sp, prev){
+    const fill = sp.fill || 0, extra = sp.extra || 0, minus = sp.minus || 0;
+    const pf = prev ? (prev.fill || 0) + (prev.extra || 0) : 0, pm = prev ? prev.minus || 0 : 0;
+    let h = '';
+    for (let g = 0; g < sp.n; g++){
+      let cells = '', cnt = 0;
+      for (let c = 0; c < 60; c++){
+        const i = g * 60 + c;
+        let cls = i < fill ? 'f' : i < fill + extra ? 'x' : '';
+        if (minus && i >= fill - minus && i < fill) cls = 'r';
+        if (cls === 'f' || cls === 'x') cnt++;
+        const isNew = (cls && cls !== 'r' && i >= pf) || (cls === 'r' && i < fill - pm);
+        cells += `<i class="${cls}${isNew && prev ? ' new' : ''}"${isNew && prev ? ` style="animation-delay:${Math.min(900, (i - (cls === 'r' ? fill - minus : pf)) * 14)}ms"` : ''}></i>`;
+      }
+      h += `<div class="gwrap"><div class="hg">${cells}</div><span class="gl">${g + 1}. Stunde: <b>${cnt} min</b></span></div>`;
+    }
+    return h;
+  }
+
+  // ---------- the 60 trap ----------
+  const EX = [
+    {lbl:'1,5 h', steps:[
+      {n:2, fill:0, t:'1,5 h heißt: eine ganze Stunde und noch eine halbe.'},
+      {n:2, fill:60, t:'Die ganze Stunde: alle 60 Kästchen. Das sind 60 Minuten.'},
+      {n:2, fill:90, t:'Die halbe Stunde ist die Hälfte von 60 Kästchen: 30 Minuten.'},
+      {n:2, fill:90, t:'<b>1,5 h = 1 h 30 min.</b> Nicht 1 h 50 min! Beim Geld stimmt das: 1,5 € = 1 € 50 ct, weil ein Euro 100 Cent hat. Eine Stunde hat nur 60 Minuten.'}]},
+    {lbl:'90 min', steps:[
+      {n:2, fill:0, t:'90 Kästchen sollen voll werden. Wie viele ganze Stunden sind das?'},
+      {n:2, fill:60, t:'Die ersten 60 Minuten füllen eine ganze Stunde.'},
+      {n:2, fill:90, t:'Es bleiben 30 Minuten für die zweite Stunde.'},
+      {n:2, fill:90, t:'<b>90 min = 1 h 30 min.</b>'}]},
+    {lbl:'1 h − 15 min', steps:[
+      {n:1, fill:60, t:'Eine Stunde: 60 Kästchen.'},
+      {n:1, fill:60, minus:15, t:'15 Minuten nimmst du weg.'},
+      {n:1, fill:60, minus:15, t:'<b>Es bleiben 45 min.</b> Nicht 85 min! 85 wäre richtig, wenn eine Stunde 100 Minuten hätte.'}]},
+    {lbl:'¼ h', steps:[
+      {n:1, fill:0, t:'Eine Viertelstunde: Teile die Stunde in 4 gleiche Teile.'},
+      {n:1, fill:15, t:'60 : 4 = 15. <b>¼ h = 15 min.</b> Darum ist ½ h = 30 min und ¾ h = 45 min.'}]},
+    {lbl:'100 min', steps:[
+      {n:2, fill:0, t:'100 Minuten. Ist das eine Stunde? Nein!'},
+      {n:2, fill:60, t:'60 Minuten sind schon eine ganze Stunde.'},
+      {n:2, fill:100, t:'Es bleiben 40 Minuten.'},
+      {n:2, fill:100, t:'<b>100 min = 1 h 40 min.</b>'}]},
+  ];
+  const X = {k:0, s:0};
+  function drawX(prevSpec){
+    const st = EX[X.k].steps, sp = st[X.s];
+    $('#x-grids').innerHTML = gridsHTML(sp, prevSpec);
+    $('#x-out').innerHTML = sp.t;
+    const last = X.s === st.length - 1, b = $('#x-next');
+    b.textContent = last ? 'Nochmal' : 'Weiter'; b.classList.toggle('nudge', !last);
+    $$('#x-chips .chip').forEach((c, i) => c.classList.toggle('sel', i === X.k));
+  }
+  EX.forEach((e, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = e.lbl;
+    b.addEventListener('click', () => { X.k = i; X.s = 0; drawX(); });
+    $('#x-chips').appendChild(b);
+  });
+  $('#x-next').addEventListener('click', () => {
+    const st = EX[X.k].steps;
+    if (X.s === st.length - 1){ X.s = 0; drawX(); return; }
+    const prev = st[X.s]; X.s++; drawX(prev);
+  });
+
+  // ---------- Zeit-Treppe ----------
+  const TR = [
+    {lbl:'3 Tage = ? h', on:[[0, 'dn']], t:'Runter heißt mal: 3 · 24 h = <b>72 h</b>.'},
+    {lbl:'2 h 15 min = ? min', on:[[1, 'dn']], t:'Runter heißt mal: 2 · 60 min = 120 min. Dazu 15 min: <b>135 min</b>.'},
+    {lbl:'150 min = ? h', on:[[1, 'up']], t:'Rauf heißt geteilt. Bündle 60er-Päckchen: 150 = 2 · 60 + 30. Also <b>2 h 30 min</b>.'},
+    {lbl:'180 s = ? min', on:[[2, 'up']], t:'Rauf heißt geteilt: 180 : 60 = 3. Also <b>3 min</b>.'},
+    {lbl:'1 h = ? s', on:[[1, 'dn'], [2, 'dn']], t:'Zwei Stufen runter: 1 h = 60 min. 60 · 60 s = <b>3600 s</b>.'},
+  ];
+  TR.forEach((e, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = e.lbl;
+    b.addEventListener('click', () => {
+      $$('#stairs .sa').forEach(a => a.classList.remove('on-dn', 'on-up'));
+      e.on.forEach(([k, d]) => $(`#stairs .sa[data-a="${k}"]`).classList.add('on-' + d));
+      $('#t-out').innerHTML = `${e.lbl.replace('?', '…')}: ${e.t}`;
+      $$('#t-chips .chip').forEach((c, j) => c.classList.toggle('sel', j === i));
+    });
+    $('#t-chips').appendChild(b);
+  });
+  $('#t-out').textContent = 'Tipp auf ein Beispiel. Die Stufe leuchtet.';
+
+  // ---------- time line ----------
+  function jumpsFwd(a, b){
+    const pts = [a]; let c = a;
+    const h = Math.ceil(c / 60) * 60;
+    if (h > c && h < b){ pts.push(h); c = h; }
+    if (c % 60 === 0){ const k = Math.floor((b - c) / 60); if (k >= 1){ c += k * 60; pts.push(c); } }
+    if (c < b) pts.push(b);
+    return pts;
+  }
+  function jumpsBack(b, a){
+    const pts = [b]; let c = b;
+    const h = Math.floor(c / 60) * 60;
+    if (h < c && h > a){ pts.push(h); c = h; }
+    if (c % 60 === 0){ const k = Math.floor((c - a) / 60); if (k >= 1){ c -= k * 60; pts.push(c); } }
+    if (c > a) pts.push(a);
+    return pts;
+  }
+  // L: {mode:'span'|'end'|'start', a, b}
+  const ptsOf = L => L.mode === 'start' ? jumpsBack(L.b, L.a) : jumpsFwd(L.a, L.b);
+  function jumpTexts(L){
+    const p = ptsOf(L), out = [], total = L.b - L.a;
+    let used = 0;
+    for (let i = 0; i + 1 < p.length; i++){
+      const f = p[i], t = p[i + 1], d = Math.abs(t - f); used += d;
+      const rest = total - used;
+      if (L.mode === 'span') out.push(`Von ${fT(f)} Uhr bis ${fT(t)} Uhr: <b>${fD(d)}</b>${i === 0 && t % 60 === 0 && f % 60 ? ' (bis zur vollen Stunde)' : ''}.`);
+      else if (L.mode === 'end') out.push(`${fT(f)} Uhr + ${fD(d)} = <b>${fT(t)} Uhr</b>.${rest ? ` Noch übrig: ${fD(rest)}.` : ''}`);
+      else out.push(`${fT(f)} Uhr − ${fD(d)} = <b>${fT(t)} Uhr</b>.${rest ? ` Noch zurück: ${fD(rest)}.` : ''}`);
+    }
+    return out;
+  }
+  function finalText(L){
+    if (L.mode === 'end') return `Ende: <b>${fT(L.b)} Uhr</b>.`;
+    if (L.mode === 'start') return `Anfang: <b>${fT(L.a)} Uhr</b>.`;
+    const p = ptsOf(L), d = p.slice(1).map((t, i) => t - p[i]);
+    const mins = d.filter(x => x < 60), ms = mins.reduce((s, x) => s + x, 0);
+    return `Zusammen: ${d.map(fD).join(' + ')} = <b>${fD(L.b - L.a)}</b>.` +
+      (mins.length > 1 && ms >= 60 ? ` Achtung: ${mins.map(x => x + ' min').join(' + ')} = ${ms} min = ${fD(ms)}.` : '');
+  }
+  let aid = 0;
+  function lineSVG(L, shown, W){
+    W = Math.max(300, Math.round(W || 760));
+    const lo = Math.floor((Math.min(L.a, L.b) - 10) / 15) * 15, hi = Math.max(Math.ceil((Math.max(L.a, L.b) + 10) / 15) * 15, lo + 60);
+    const m = 34, y = 118, H = 190, X = t => m + (t - lo) / (hi - lo) * (W - 2 * m), f = n => n.toFixed(1);
+    const ppm = (W - 2 * m) / (hi - lo), step = ppm * 5 >= 7 ? 5 : ppm * 10 >= 7 ? 10 : 15;
+    const p = ptsOf(L), J = p.length - 1, fin = shown > J, id = `tah${++aid}`;
+    let s = `<defs><marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>`;
+    const reach = p[Math.min(shown, J)];
+    const g1 = L.mode === 'span' ? L.a : Math.min(p[0], reach), g2 = L.mode === 'span' ? L.b : Math.max(p[0], reach);
+    if (g2 > g1) s += `<rect class="gapr" x="${f(X(g1))}" y="${y - 7}" width="${f(X(g2) - X(g1))}" height="14" rx="3"/>`;
+    s += `<line class="axis" x1="${m - 14}" y1="${y}" x2="${W - m + 14}" y2="${y}"/>`;
+    for (let t = Math.ceil(lo / step) * step; t <= hi; t += step){
+      const maj = t % 60 === 0, half = t % 30 === 0, h = maj ? 11 : half ? 7 : 4;
+      s += `<line class="tick${maj ? ' maj' : ''}" x1="${f(X(t))}" y1="${y - h}" x2="${f(X(t))}" y2="${y + h}"/>`;
+      if (maj) s += `<text class="hl" x="${f(X(t))}" y="${y + 60}">${fT(t)}</text>`;
+    }
+    for (let i = 0; i < Math.min(shown, J); i++){
+      const x1 = X(p[i]), x2 = X(p[i + 1]), mx = (x1 + x2) / 2, h = 22 + (i % 2) * 26;
+      s += `<path class="arc" d="M${f(x1)} ${y - 10}Q${f(mx)} ${f(y - 10 - 2 * h)} ${f(x2)} ${y - 10}" marker-end="url(#${id})"/>`;
+      s += `<text class="al" x="${f(mx)}" y="${f(y - 18 - h)}">${L.mode === 'start' ? '−' : '+'}${fD(Math.abs(p[i + 1] - p[i]))}</text>`;
+    }
+    const pt = (t, c, lbl) => `<circle class="pt ${c}" cx="${f(X(t))}" cy="${y}" r="8"/><text class="pl ${c}" x="${f(X(t))}" y="${y + 34}">${lbl}</text>`;
+    s += pt(L.a, 'a', L.mode === 'start' && !fin ? '?' : fT(L.a));
+    s += pt(L.b, 'b', L.mode === 'end' && !fin ? '?' : fT(L.b));
+    return `<svg class="tl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zeitstrahl">${s}</svg>`;
+  }
+  const drawn = [];
+  function drawLine(el, L, shown){ el._L = L; el._shown = shown; el.innerHTML = lineSVG(L, shown, el.clientWidth); if (!drawn.includes(el)) drawn.push(el); }
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => drawn.forEach(el => { if (el.isConnected) el.innerHTML = lineSVG(el._L, el._shown, el.clientWidth); }), 120); });
+
+  const LX = [
+    {lbl:'7:45 bis 9:20 Uhr', L:{mode:'span', a:465, b:560}, q:'Von 7:45 Uhr bis 9:20 Uhr. Wie lange ist das?'},
+    {lbl:'Film: 18:40 Uhr, 1 h 50 min', L:{mode:'end', a:1120, b:1230}, q:'Der Film beginnt um 18:40 Uhr und dauert 1 h 50 min. Wann ist er zu Ende?'},
+    {lbl:'Bus: an 8:10 Uhr, 35 min', L:{mode:'start', a:455, b:490}, q:'Der Bus kommt um 8:10 Uhr an. Die Fahrt dauert 35 min. Wann ist er losgefahren?'},
+    {lbl:'7:45 bis 9:50 Uhr', L:{mode:'span', a:465, b:590}, q:'Von 7:45 Uhr bis 9:50 Uhr. Wie lange ist das?'},
+  ];
+  const LS = {k:0, s:0};
+  function drawL(){
+    const e = LX[LS.k], J = ptsOf(e.L).length - 1, tx = jumpTexts(e.L);
+    drawLine($('#l-line'), e.L, LS.s);
+    let h = `<p>${e.q}</p>`;
+    if (LS.s) h += `<ol class="jl">${tx.slice(0, LS.s).map(t => `<li>${t}</li>`).join('')}</ol>`;
+    if (LS.s > J) h += `<p>${finalText(e.L)}</p>`;
+    $('#l-out').innerHTML = h;
+    const b = $('#l-next');
+    b.textContent = LS.s < J ? 'Nächster Sprung' : LS.s === J ? 'Ergebnis' : 'Nächstes Beispiel';
+    b.classList.toggle('nudge', LS.s <= J);
+    $$('#l-chips .chip').forEach((c, i) => c.classList.toggle('sel', i === LS.k));
+  }
+  LX.forEach((e, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = e.lbl;
+    b.addEventListener('click', () => { LS.k = i; LS.s = 0; drawL(); });
+    $('#l-chips').appendChild(b);
+  });
+  $('#l-next').addEventListener('click', () => {
+    const J = ptsOf(LX[LS.k].L).length - 1;
+    if (LS.s > J){ LS.k = (LS.k + 1) % LX.length; LS.s = 0; } else LS.s++;
+    drawL();
+  });
+
+  // ---------- trainer ----------
+  // fmt: 'pair' (two fields, units u, factor f), 'time' (h : min Uhr), 'num' (one field, unit u)
+  const UNITS = [['h', 'min', 60, 'h'], ['min', 's', 60, 'min'], ['Tage', 'h', 24, 'Tag'], ['Wochen', 'Tage', 7, 'Woche'], ['Jahre', 'Monate', 12, 'Jahr']];
+  const HINT = {
+    span:'Rechne in Sprüngen: erst bis zur vollen Stunde, dann ganze Stunden, dann der Rest.',
+    end:'Spring vorwärts: erst bis zur vollen Stunde, dann weiter.',
+    start:'Spring rückwärts: erst zurück bis zur vollen Stunde, dann weiter.',
+    box:'Denk an die Kästchen: Eine Stunde hat 60 Minuten.',
+    down:'Die Treppe runter heißt mal.',
+  };
+  const ctxSpan = [
+    ['Das Training beginnt um {a} Uhr und endet um {b} Uhr.', 'Wie lange dauert das Training?'],
+    ['Der Zug fährt um {a} Uhr ab und kommt um {b} Uhr an.', 'Wie lange dauert die Fahrt?'],
+    ['Ein Film läuft von {a} Uhr bis {b} Uhr.', 'Wie lange dauert der Film?'],
+    ['Der Ausflug beginnt um {a} Uhr und endet um {b} Uhr.', 'Wie lange dauert der Ausflug?'],
+  ];
+  const ctxEnd = [
+    'Der Film beginnt um {a} Uhr. Er dauert {d}. Wann ist er zu Ende?',
+    'Der Kuchen kommt um {a} Uhr in den Ofen. Er muss {d} backen. Wann ist er fertig?',
+    'Die Wanderung startet um {a} Uhr und dauert {d}. Wann seid ihr am Ziel?',
+  ];
+  const ctxStart = [
+    'Der Bus kommt um {b} Uhr an der Schule an. Die Fahrt dauert {d}. Wann ist er losgefahren?',
+    'Das Konzert endet um {b} Uhr. Es hat {d} gedauert. Wann hat es begonnen?',
+    'Ihr wollt um {b} Uhr im Freibad sein. Der Weg dauert {d}. Wann müsst ihr losgehen?',
+  ];
+  const fill = (s, o) => s.replace(/\{(\w)\}/g, (m, k) => o[k]);
+  const base = () => ({vals:[], done:false, firstOk:true, show:false, msg:'', cls:''});
+  const lineTask = (L, q, fmt, ans, extra) => ({...base(), q, L, fmt, u:['h', 'min'], f:60, ans, hint:HINT[L.mode],
+    expl:() => `${jumpTexts(L).join(' ')} ${finalText(L)}`, ...extra});
+
+  function mkSpan(){
+    let a, d;
+    // mostly the hard case: fewer minutes at the end than at the start (9:20 − 7:45)
+    const hard = Math.random() < .75;
+    do { a = rnd(7, 16) * 60 + r5(5, 55); d = r5(40, 200); } while (a % 60 + d <= 60 || hard !== ((a + d) % 60 < a % 60));
+    const b = a + d, [c1, c2] = pick(ctxSpan), nv = dec(b) - dec(a), tr = [Math.floor(nv / 100), nv % 100];
+    return lineTask({mode:'span', a, b}, `${fill(c1, {a:fT(a), b:fT(b)})} ${c2}`, 'pair', d, {trap:tr[0] * 60 + tr[1] !== d ? tr : null});
+  }
+  function mkEnd(){
+    let a, d;
+    do { a = rnd(8, 18) * 60 + r5(5, 55); d = r5(35, 170); } while (a % 60 + d <= 60);
+    return lineTask({mode:'end', a, b:a + d}, fill(pick(ctxEnd), {a:fT(a), d:fD(d)}), 'time', a + d);
+  }
+  function mkStart(){
+    let b, d;
+    do { b = rnd(8, 17) * 60 + r5(5, 55); d = r5(20, 150); } while (d <= b % 60);
+    return lineTask({mode:'start', a:b - d, b}, fill(pick(ctxStart), {b:fT(b), d:fD(d)}), 'time', b - d);
+  }
+  const STOPS = [['Bahnhof', 'vom Bahnhof', 'zum Bahnhof'], ['Markt', 'vom Markt', 'zum Markt'], ['Rathaus', 'vom Rathaus', 'zum Rathaus'], ['Schule', 'von der Schule', 'zur Schule'], ['Schwimmbad', 'vom Schwimmbad', 'zum Schwimmbad']];
+  function mkPlan(){
+    let times, i, j;
+    do {
+      times = [7 * 60 + r5(25, 50)];
+      for (let k = 1; k < 5; k++) times.push(times[k - 1] + rnd(3, 11));
+      i = rnd(0, 1); j = rnd(3, 4);
+    } while (Math.floor(times[i] / 60) === Math.floor(times[j] / 60) || times[j] % 60 === 0);
+    const d = times[j] - times[i], nv = dec(times[j]) - dec(times[i]);
+    const table = `<table class="plan"><caption>Bus Linie 5</caption>${STOPS.map((s, k) => `<tr${k === i || k === j ? ' class="hit"' : ''}><td>${s[0]}</td><td>${fT(times[k])} Uhr</td></tr>`).join('')}</table>`;
+    return lineTask({mode:'span', a:times[i], b:times[j]}, `Wie lange fährt der Bus ${STOPS[i][1]} ${STOPS[j][2]}?`, 'num', d,
+      {table, u:['min'], trap:nv !== d ? [nv] : null});
+  }
+  const TRAPS = [
+    {lead:'1,5 h =', fmt:'pair', ans:90, trap:[1, 50], grid:{n:2, fill:90}, expl:'1,5 h ist eine Stunde und eine halbe. Die Hälfte von 60 min ist 30 min. Also 1,5 h = 1 h 30 min.'},
+    {lead:'2,5 h =', fmt:'num', u:['min'], ans:150, trap:[250], grid:{n:3, fill:150}, expl:'2 h = 120 min. Eine halbe Stunde = 30 min. 120 + 30 = 150 min.'},
+    {lead:'0,5 h =', fmt:'num', u:['min'], ans:30, trap:[50], grid:{n:1, fill:30}, expl:'Eine halbe Stunde ist die Hälfte von 60 min: 30 min.'},
+    {lead:'¼ h =', fmt:'num', u:['min'], ans:15, trap:[25], grid:{n:1, fill:15}, expl:'Eine Viertelstunde: 60 : 4 = 15 min.'},
+    {lead:'¾ h =', fmt:'num', u:['min'], ans:45, trap:[75], grid:{n:1, fill:45}, expl:'Eine Viertelstunde sind 15 min. Drei davon: 3 · 15 = 45 min.'},
+    {lead:'100 min =', fmt:'pair', ans:100, trap:[1, 0], grid:{n:2, fill:100}, expl:'60 min sind 1 h. Es bleiben 40 min. Also 100 min = 1 h 40 min.'},
+    {lead:'1,25 h =', fmt:'pair', ans:75, trap:[1, 25], grid:{n:2, fill:75}, expl:'0,25 h ist eine Viertelstunde: 15 min. Also 1,25 h = 1 h 15 min.'},
+    {lead:'90 min =', fmt:'pair', ans:90, trap:[0, 90], grid:{n:2, fill:90}, expl:'60 min füllen eine Stunde. Es bleiben 30 min. Also 90 min = 1 h 30 min.'},
+  ];
+  function mkTrap(not){
+    const x = pick(TRAPS.filter(t => t !== not));
+    return {...base(), src:x, q:'Rechne um. Achtung, Zeit!', lead:x.lead, fmt:x.fmt, u:x.u || ['h', 'min'], f:60, ans:x.ans, trap:x.trap, grid:x.grid, hint:HINT.box, expl:() => x.expl};
+  }
+  function mkMinus(){
+    const b = r5(5, 55), kind = rnd(0, 2);
+    if (kind === 2){
+      return {...base(), q:'Rechne aus.', lead:`2 h − ${b} min =`, fmt:'pair', u:['h', 'min'], f:60, ans:120 - b, trap:[1, 100 - b],
+        grid:{n:2, fill:120, minus:b}, hint:HINT.box, expl:() => `2 h = 120 min. 120 − ${b} = ${120 - b} min. Das sind ${fD(120 - b)}.`};
+    }
+    const q = kind ? `Ein Kuchen muss 1 h backen. Er ist schon ${b} min im Ofen. Wie lange muss er noch backen?` : 'Rechne aus.';
+    return {...base(), q, lead:kind ? '' : `1 h − ${b} min =`, fmt:'num', u:['min'], f:60, ans:60 - b, trap:[100 - b],
+      grid:{n:1, fill:60, minus:b}, hint:HINT.box, expl:() => `1 h = 60 min. 60 − ${b} = ${60 - b}. Es bleiben ${60 - b} min.`};
+  }
+  function mkAdd(){
+    let h1, m1, m2;
+    do { h1 = rnd(1, 2); m1 = r5(25, 55); m2 = r5(15, 55); } while (m1 + m2 <= 60 || m1 + m2 === 120);
+    const ans = h1 * 60 + m1 + m2, s = m1 + m2;
+    const q = pick([`Du liest ${fD(h1 * 60 + m1)} und hörst danach ${m2} min Musik. Wie lange ist das zusammen?`, 'Rechne aus.']);
+    return {...base(), q, lead:q === 'Rechne aus.' ? `${fD(h1 * 60 + m1)} + ${m2} min =` : '', fmt:'pair', u:['h', 'min'], f:60, ans,
+      grid:{n:Math.ceil(ans / 60), fill:h1 * 60 + m1, extra:m2}, hint:'Zähl die Minuten zusammen. Ab 60 Minuten gibt es eine Stunde mehr.',
+      expl:() => `${m1} min + ${m2} min = ${s} min. Das ist mehr als eine Stunde: ${s} min = ${fD(s)}. Zusammen: ${fD(ans)}.`};
+  }
+  function mkDown(){
+    const [big, small, f, sg] = pick(UNITS), n = rnd(2, 5);
+    const mixed = f === 60 && Math.random() < .5, r = mixed ? r5(5, 55) : 0, ans = n * f + r;
+    return {...base(), q:'Rechne um.', lead:`${n} ${big}${mixed ? ` ${r} ${small}` : ''} =`, fmt:'num', u:[small], f, ans,
+      trap:f === 60 ? [n * 100 + r] : null, hint:HINT.down,
+      expl:() => `Die Treppe runter heißt mal. 1 ${sg} = ${f} ${small}. ${n} · ${f} = ${n * f}${mixed ? `, dazu ${r}: ${n * f} + ${r} = ${ans}` : ''}. Also ${ans} ${small}.`};
+  }
+  function mkUp(){
+    const [big, small, f, sg] = pick(UNITS);
+    if (f === 60 || f === 24){
+      const k = rnd(1, 3), r = f === 60 ? r5(5, 55) : rnd(2, 22), tot = k * f + r;
+      const big1 = k === 1 ? sg : big;
+      return {...base(), q:'Rechne um. Bündle!', lead:`${tot} ${small} =`, fmt:'pair', u:[big, small], f, ans:tot,
+        trap:f === 60 ? [Math.floor(tot / 100), tot % 100] : null,
+        grid:f === 60 && small === 'min' ? {n:Math.ceil(tot / 60), fill:tot} : null,
+        hint:`Bündle: Wie oft passen ${f} ${small} hinein?`,
+        expl:() => `Rauf heißt geteilt. Bündle ${f}er-Päckchen: ${tot} = ${k} · ${f} + ${r}. Also ${k} ${big1} ${r} ${small}.`};
+    }
+    const k = rnd(2, 4), tot = k * f;
+    return {...base(), q:'Rechne um.', lead:`${tot} ${small} =`, fmt:'num', u:[big], f:1, ans:k, hint:`Rauf heißt geteilt: ${tot} : ${f}.`,
+      expl:() => `Rauf heißt geteilt. 1 ${sg} = ${f} ${small}. ${tot} : ${f} = ${k}. Also ${k} ${big}.`};
+  }
+
+  const ROUND = 10;
+  const R = {tasks:[], i:0};
+  const cur = () => R.tasks[R.i];
+  function newRound(){
+    const t1 = mkTrap();
+    R.tasks = [mkSpan(), t1, mkEnd(), mkDown(), mkPlan(), mkMinus(), mkStart(), mkUp(), mkAdd(), mkTrap(t1.src)];
+    R.i = 0; render();
+  }
+  function inputs(t){
+    const inp = (k, w) => `<input class="${w || ''}" data-k="${k}" inputmode="numeric" autocomplete="off" aria-label="${t.fmt === 'time' ? (k ? 'Minuten' : 'Stunden') : (t.u[k] || '')}" value="${t.vals[k] ?? ''}"${t.done ? ' disabled' : ''}>`;
+    if (t.fmt === 'time') return `${inp(0)}<span>:</span>${inp(1)}<span class="u">Uhr</span>`;
+    if (t.fmt === 'pair') return `${inp(0)}<span class="u">${t.u[0]}</span>${inp(1)}<span class="u">${t.u[1]}</span>`;
+    return `${inp(0, 'w4')}<span class="u">${t.u[0]}</span>`;
+  }
+  function render(focus){
+    const t = cur();
+    let h = `<p class="task">${t.q}</p>`;
+    if (t.table) h += t.table;
+    h += `<div class="calc">${t.lead ? `<span>${t.lead}</span>` : ''}${inputs(t)}</div>`;
+    if (t.show || t.done){
+      if (t.L) h += `<div class="tlw" id="qline"></div>`;
+      else if (t.grid) h += `<div class="grids">${gridsHTML(t.grid)}</div>`;
+    }
+    if (!t.done) h += `<div class="controls"><button class="btn" id="qcheck" type="button">Prüfen</button><button class="btn ghost" id="qhint" type="button">Zeig's mir</button></div>`;
+    h += `<p class="say ${t.cls}" id="qsay" aria-live="polite">${t.msg}</p>`;
+    if (t.done) h += `<div class="controls"><button class="btn" id="qnext" type="button">${R.i + 1 < ROUND ? 'Nächste Aufgabe' : 'Fertig'}</button></div>`;
+    $('#qbody').innerHTML = h;
+    if (t.L && (t.show || t.done)) drawLine($('#qline'), t.L, 99);
+    wire(t); top();
+    if (focus){
+      const el = t.done ? $('#qnext') : $$('#qbody .calc input').find(x => !x.value) || $('#qbody .calc input');
+      if (el) el.focus({preventScroll:true});
+    }
+  }
+  function top(){
+    $('#qpos').textContent = `Aufgabe ${Math.min(R.i + 1, ROUND)} von ${ROUND}`;
+    $('#qscore').textContent = `Sofort richtig: ${R.tasks.filter(x => x.done && x.firstOk).length}`;
+    $('#qbar').style.width = `${(R.i + (cur().done ? 1 : 0)) / ROUND * 100}%`;
+  }
+  const num = s => s === undefined || s === '' ? NaN : parseInt(s, 10);
+  function check(t){
+    const v = t.vals.map(num), sg = t.fmt === 'pair' ? (UNITS.find(u => u[0] === t.u[0]) || ['h', 'min', 60, 'h'])[3] : '';
+    if (v.every(x => Number.isNaN(x)) || (t.fmt === 'time' && Number.isNaN(v[0]))){ t.cls = ''; t.msg = 'Trag erst dein Ergebnis ein.'; return render(true); }
+    const a = Number.isNaN(v[0]) ? 0 : v[0], b = Number.isNaN(v[1]) ? 0 : v[1];
+    let total, ok;
+    if (t.fmt === 'time'){
+      if (b >= 60){ t.firstOk = false; t.cls = 'no'; t.msg = `Eine Uhrzeit hat höchstens 59 Minuten. ${b} min sind mehr als eine Stunde: ${b} min = ${fD(b)}. Denk an die 60!`; return render(true); }
+      total = a * 60 + b; ok = total % 1440 === ((t.ans % 1440) + 1440) % 1440;
+    } else if (t.fmt === 'pair'){
+      total = a * t.f + b; ok = total === t.ans && b < t.f;
+      if (total === t.ans && b >= t.f){
+        t.firstOk = false; t.cls = 'no';
+        t.msg = `Fast! Die Menge stimmt, aber ${b} ${t.u[1]} sind zu viele. ${t.f} ${t.u[1]} sind schon 1 ${sg}. Bündle sie.`;
+        return render(true);
+      }
+    } else { total = a; ok = total === t.ans; }
+    if (ok){
+      chime(); t.done = true; t.cls = 'ok';
+      t.msg = `Richtig! ${t.expl()}`;
+      return render(true);
+    }
+    t.firstOk = false; t.cls = 'no';
+    const typed = t.fmt === 'num' ? [a] : [a, b];
+    const isTrap = t.trap && t.trap.length === typed.length && t.trap.every((x, k) => x === typed[k]);
+    t.msg = isTrap ? `Achtung, 60-Falle! Eine Stunde hat 60 Minuten, nicht 100. ${t.hint}` : `Noch nicht. ${t.hint}`;
+    render(true);
+  }
+  function wire(t){
+    $$('#qbody .calc input').forEach(inp => {
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); t.vals[+inp.dataset.k] = inp.value; });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(t); });
+    });
+    const chk = $('#qcheck'); if (chk) chk.addEventListener('click', () => check(t));
+    const hint = $('#qhint');
+    if (hint) hint.addEventListener('click', () => {
+      t.show = true; t.firstOk = false; t.cls = '';
+      t.msg = `${t.expl()} Trag das Ergebnis ein und drück auf „Prüfen“.`;
+      render(true);
+    });
+    const nx = $('#qnext');
+    if (nx) nx.addEventListener('click', () => { R.i++; R.i < ROUND ? render(true) : finish(); });
+  }
+  function finish(){
+    const ok = R.tasks.filter(x => x.firstOk).length;
+    $('#qbody').innerHTML = `<p class="done">Geschafft! ${ok} von ${ROUND} Aufgaben waren sofort richtig.</p>
+      <div class="controls"><button class="btn" id="again" type="button">Neue Runde</button></div>`;
+    $('#qpos').textContent = `${ROUND} von ${ROUND}`; $('#qbar').style.width = '100%';
+    $('#again').addEventListener('click', newRound);
+  }
+  // for the test only: the solution of the current task
+  window.__zeit = {solve(){ const t = cur(); if (t.fmt === 'time') return [Math.floor(((t.ans % 1440) + 1440) % 1440 / 60), ((t.ans % 1440) + 1440) % 60];
+    if (t.fmt === 'pair') return [Math.floor(t.ans / t.f), t.ans % t.f]; return [t.ans]; }, cur};
+
+  drawX(); drawL(); newRound();
+})();
+</script>
+</body>
+</html>

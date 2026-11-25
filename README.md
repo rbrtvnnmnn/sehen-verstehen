@@ -13,8 +13,9 @@ Jede Übung endet mit Aufgaben oder Fragen zum Selbermachen.
 - [x] **Abstand:** Minus misst, wie weit zwei Zahlen auseinander liegen.
 - [x] **Zahlen sehen:** Teilen mit Rechenklötzen. 800 : 200 ist dasselbe Bild wie 8 : 2.
 - [x] **Nullen-Paare:** Nullen streichen, aber nur im Paar.
-- [x] **Rechengeschichten:** Textaufgaben mit mal und geteilt.
-- [ ] **Gleiche Einheit:** erst alles in dieselbe Einheit umrechnen, dann rechnen (in Arbeit).
+- [x] **Gleiche Einheit:** erst alles in dieselbe Einheit umrechnen, dann rechnen. Geld, Längen und Gewichte, mit Komma.
+- [x] **Zeit rechnen:** Zeit bündelt in 60, nicht in 100. Zeitspannen am Zeitstrahl.
+- [x] **Rechengeschichten:** Sachaufgaben in drei Schritten, mit allen vier Rechenarten und Einheiten.
 - [x] **Brüche:** Teil und Ganzes, als Streifen oder Pizza.
 - [ ] **Negative Zahlen:** der Zahlenstrahl geht unter 0 weiter, mit Thermometer und Meeresspiegel. Abstand über die 0 hinweg.
 - [ ] **Bündeln in Zehnern:** Stellenwerte, Kommazahlen und Einheiten (m, cm, kg, g) folgen demselben Prinzip.
