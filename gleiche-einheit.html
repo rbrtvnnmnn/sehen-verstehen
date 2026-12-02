@@ -268,9 +268,9 @@ footer{color:var(--ink-soft); font-size:15px; display:flex; flex-wrap:wrap; gap:
   <header>
     <div class="eyebrow">Umrechnen</div>
     <h1>Gleiche Einheit</h1>
-    <p class="lede">Rechnen klappt nur mit Gleichem. Euro und Cent, Meter und Zentimeter, Kilogramm und Gramm: Rechne erst alles in dieselbe Einheit um. Am einfachsten in die kleinere.</p>
+    <p class="lede">Rechnen klappt nur mit Gleichem. Euro und Cent, Meter und Zentimeter, Kilogramm und Gramm, Stunden und Minuten: Rechne erst alles in dieselbe Einheit um. Am einfachsten in die kleinere.</p>
     <ol class="recipe">
-      <li><span class="n">1</span><span class="t">Umrechnen</span><p>Alles in die kleinere Einheit: Cent, Zentimeter, Gramm. Dann gibt es kein Komma.</p></li>
+      <li><span class="n">1</span><span class="t">Umrechnen</span><p>Alles in die kleinere Einheit: Cent, Zentimeter, Gramm, Minuten. Dann gibt es kein Komma.</p></li>
       <li><span class="n">2</span><span class="t">Rechnen</span><p>Jetzt sind es ganz normale Zahlen.</p></li>
       <li><span class="n">3</span><span class="t">Zurückrechnen</span><p>Das Ergebnis wieder in die Einheit, nach der gefragt ist.</p></li>
     </ol>
@@ -316,9 +316,9 @@ footer{color:var(--ink-soft); font-size:15px; display:flex; flex-wrap:wrap; gap:
       <div class="rule">
         <span class="kind">Falle 1</span>
         <span class="verdict">1,5 kg ist nicht 1 kg 5 g.</span>
-        <div class="ptw" data-pt="1500|kg|1|g"></div>
+        <div class="ptw" data-pt="1500000|kg|1|g"></div>
         <p class="ok">1,5 kg = 1 kg 500 g = <b>1500 g</b></p>
-        <div class="ptw" data-pt="1005|kg|3|g"></div>
+        <div class="ptw" data-pt="1005000|kg|3|g"></div>
         <p class="no">1 kg 5 g = <b>1005 g</b> = 1,005 kg</p>
         <p>Die 5 direkt nach dem Komma steht bei den Hundertern. Das sind 500 g.</p>
       </div>
@@ -342,6 +342,18 @@ footer{color:var(--ink-soft); font-size:15px; display:flex; flex-wrap:wrap; gap:
         <span class="verdict">Erst gleiche Einheit, dann rechnen oder vergleichen.</span>
         <p>Was ist schwerer: 1,5 kg oder 1050 g? Beides in Gramm: <b>1500 g</b> und <b>1050 g</b>. Also sind 1,5 kg schwerer.</p>
         <p>Die längere Zahl ist nicht immer mehr. Erst die Einheit zählt.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Zeit</span>
+        <span class="verdict">1,5 h ist nicht 150 min und nicht 1 h 50 min.</span>
+        <p class="ok">1,5 h = 1 h 30 min = <b>90 min</b></p>
+        <p>Bei der Zeit sind die Stufen anders: 1 Woche = 7 Tage, 1 Tag = 24 h, 1 h = 60 min, 1 min = 60 s. Darum hilft die Stellenwerttafel hier nicht. Mehr dazu bei <a href="zeit.html">Zeit rechnen</a>.</p>
+      </div>
+      <div class="rule">
+        <span class="kind">Jahre</span>
+        <span class="verdict">1 Jahr = 12 Monate = 365 Tage.</span>
+        <p class="ok">2,5 Jahre = 2 Jahre 6 Monate = <b>30 Monate</b></p>
+        <p>Ein Monat hat 28, 30 oder 31 Tage. Darum rechnest du Monate nicht in Tage um. Ein Jahr hat 52 Wochen und 1 Tag, im Schaltjahr 366 Tage.</p>
       </div>
     </div>
   </section>
@@ -442,21 +454,37 @@ function chime(){
   const U = {
     km:{s:'laenge', f:1e6, w:'Kilometer'}, m:{s:'laenge', f:1000, w:'Meter'}, dm:{s:'laenge', f:100, w:'Dezimeter'},
     cm:{s:'laenge', f:10, w:'Zentimeter'}, mm:{s:'laenge', f:1, w:'Millimeter'},
-    t:{s:'gewicht', f:1e6, w:'Tonnen'}, kg:{s:'gewicht', f:1000, w:'Kilogramm'}, g:{s:'gewicht', f:1, w:'Gramm'},
+    t:{s:'gewicht', f:1e9, w:'Tonnen'}, kg:{s:'gewicht', f:1e6, w:'Kilogramm'}, g:{s:'gewicht', f:1000, w:'Gramm'}, mg:{s:'gewicht', f:1, w:'Milligramm'},
+    // time: smallest unit s (zeit) or Monat (kalender); steps are 7, 24, 60, 60 and 12, not 10
+    Woche:{s:'zeit', f:604800, w:'Wochen', pl:'Wochen'}, Tag:{s:'zeit', f:86400, w:'Tage', pl:'Tage'},
+    h:{s:'zeit', f:3600, w:'Stunden'}, min:{s:'zeit', f:60, w:'Minuten'}, s:{s:'zeit', f:1, w:'Sekunden'},
+    Jahr:{s:'kalender', f:12, w:'Jahre', pl:'Jahre'}, Monat:{s:'kalender', f:1, w:'Monate', pl:'Monate'},
     '€':{s:'geld', f:100, w:'Euro'}, ct:{s:'geld', f:1, w:'Cent'},
   };
-  const STAIR = {laenge:['km', 'm', 'dm', 'cm', 'mm'], gewicht:['t', 'kg', 'g'], geld:['€', 'ct']};
-  const SYSN = {laenge:'Länge', gewicht:'Gewicht', geld:'Geld'};
+  const STAIR = {laenge:['km', 'm', 'dm', 'cm', 'mm'], gewicht:['t', 'kg', 'g', 'mg'], geld:['€', 'ct'], zeit:['Woche', 'Tag', 'h', 'min', 's'], kalender:['Jahr', 'Monat']};
+  const SYSN = {laenge:'Länge', gewicht:'Gewicht', geld:'Geld', zeit:'Zeit', kalender:'Jahre'};
+  const dat = u => ({Tag:'Tagen', Monat:'Monaten', Jahr:'Jahren'})[u] || U[u].w; // in Tagen, in Monaten
+  const isT = u => U[u].s === 'zeit' || U[u].s === 'kalender';
+  // word units have a plural: 1 Jahr, 2 Jahre
+  const lab = (n, u) => U[u].pl && String(n) !== '1' ? U[u].pl : u;
   const dig = f => Math.round(Math.log10(f));
   const grp = n => n >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(n);
   function num(v, u){
     const f = U[u].f, i = Math.floor(v / f), r = v - i * f;
     if (!r) return grp(i);
+    if (isT(u)) return 2 * r === f ? `${grp(i)},5` : null; // time: only whole or half, else mixed
     let fr = String(r).padStart(dig(f), '0');
     if (u !== '€') fr = fr.replace(/0+$/, '');
     return `${grp(i)},${fr}`;
   }
-  const fmt = (v, u) => `${num(v, u)} ${u}`;
+  const nu = (n, u) => `${grp(n)} ${lab(grp(n), u)}`;
+  // time that is not whole or half: 1 h 20 min; below one unit: unter 1 Woche
+  function mixT(v, u){
+    const units = STAIR[U[u].s]; let rest = v; const parts = [];
+    for (let k = units.indexOf(u); k < units.length && rest; k++){ const q = Math.floor(rest / U[units[k]].f); if (q){ parts.push(nu(q, units[k])); rest -= q * U[units[k]].f; } }
+    return parts.join(' ');
+  }
+  const fmt = (v, u) => { const n = num(v, u); return n !== null ? `${n} ${lab(n, u)}` : v < U[u].f ? `unter 1 ${u}` : mixT(v, u); };
   function parseQ(str, u){
     const s = String(str).replace(/[\s ]/g, '').replace(',', '.');
     if (!/^(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
@@ -473,12 +501,13 @@ function chime(){
   const stufen = n => n === 1 ? 'eine Stufe' : `${n} Stufen`;
 
   // ---------- Einheiten-Treppe ----------
-  const ST_EX = {laenge:[['3', 'km'], ['2,5', 'm'], ['345', 'cm'], ['70', 'mm']], gewicht:[['2,5', 't'], ['1,5', 'kg'], ['750', 'g']], geld:[['4,05', '€'], ['250', 'ct']]};
+  const ST_EX = {laenge:[['3', 'km'], ['2,5', 'm'], ['345', 'cm'], ['70', 'mm']], gewicht:[['2,5', 't'], ['1,5', 'kg'], ['750', 'g'], ['2,5', 'g'], ['500', 'mg']], geld:[['4,05', '€'], ['250', 'ct']],
+    zeit:[['1', 'Woche'], ['2', 'Tag'], ['1,5', 'h'], ['90', 'min'], ['300', 's']], kalender:[['3', 'Jahr'], ['1,5', 'Jahr'], ['30', 'Monat']]};
   const ST = {sys:'laenge', v:0, cur:'km', seen:new Set(), used:false};
   function stSys(){
     $('#st-sys').innerHTML = Object.keys(STAIR).map(k => `<button type="button" class="tab" data-sys="${k}" aria-pressed="${k === ST.sys}">${SYSN[k]}</button>`).join('');
     $$('#st-sys .tab').forEach(b => b.addEventListener('click', () => { ST.sys = b.dataset.sys; stSys(); stStart(ST_EX[ST.sys][0]); }));
-    $('#st-chips').innerHTML = '<span class="lbl">Start:</span>' + ST_EX[ST.sys].map(([n, u], k) => `<button type="button" class="chip" data-k="${k}">${n} ${u}</button>`).join('');
+    $('#st-chips').innerHTML = '<span class="lbl">Start:</span>' + ST_EX[ST.sys].map(([n, u], k) => `<button type="button" class="chip" data-k="${k}">${n} ${lab(n, u)}</button>`).join('');
     $$('#st-chips .chip').forEach(c => c.addEventListener('click', () => stStart(ST_EX[ST.sys][+c.dataset.k])));
   }
   function stStart([n, u]){
@@ -494,7 +523,7 @@ function chime(){
       if (k){ const F = U[units[k - 1]].f / U[u].f; h += `<div class="riser" style="--k:${k - 1}" aria-hidden="true"><span class="dn">↓ · ${F}</span><span class="up">↑ : ${F}</span></div>`; }
       const on = u === ST.cur, seen = ST.seen.has(u);
       h += `<button type="button" class="st${on ? ' on' : ''}${seen && !on ? ' seen' : ''}${flip === u ? ' flip' : ''}" data-u="${u}" style="--k:${k}" aria-label="${U[u].w}${seen ? ': ' + fmt(ST.v, u) : ''}">` +
-        `<span><span class="un">${u}</span><span class="uw">${U[u].w}</span></span><span class="val">${seen ? fmt(ST.v, u) : '?'}</span></button>`;
+        `<span><span class="un">${u}</span>${U[u].pl ? '' : `<span class="uw">${U[u].w}</span>`}</span><span class="val">${seen ? fmt(ST.v, u) : '?'}</span></button>`;
     });
     $('#st').innerHTML = h;
     $$('#st .st').forEach(b => b.addEventListener('click', () => stMove(b.dataset.u)));
@@ -505,7 +534,18 @@ function chime(){
   function stMove(to){
     const from = ST.cur; if (to === from) return;
     const w = way(from, to), a = num(ST.v, from), b = num(ST.v, to);
-    let t = `${fmt(ST.v, from)} in ${to}: ${stufen(w.n)} ${w.down ? 'runter' : 'rauf'}. ${w.down ? 'Runter heißt mal' : 'Rauf heißt geteilt'}: ${w.chain}.<br><b>${a} ${w.sym} ${grp(w.F)} = ${b}</b>, also ${fmt(ST.v, from)} = <b>${fmt(ST.v, to)}</b>.`;
+    if (isT(from)){
+      const stepsT = STAIR[ST.sys].slice(1).map((u, k) => U[STAIR[ST.sys][k]].f / U[u].f).join(', ');
+      let t = `${fmt(ST.v, from)} in ${dat(to)}: ${stufen(w.n)} ${w.down ? 'runter' : 'rauf'}. ${w.down ? 'Runter heißt mal' : 'Rauf heißt geteilt'}: ${w.chain}.<br>`;
+      if (a !== null && b !== null) t += `<b>${a} ${w.sym} ${grp(w.F)} = ${b}</b>, also ${fmt(ST.v, from)} = <b>${fmt(ST.v, to)}</b>.`;
+      else if (b === null && ST.v < U[to].f) t += `${fmt(ST.v, from)} ist <b>weniger als 1 ${to}</b>. Denn 1 ${to} = ${fmt(U[to].f, from)}.`;
+      else t += `${fmt(ST.v, from)} = <b>${fmt(ST.v, to)}</b>.`;
+      t += ` Achtung: Bei der Zeit sind die Stufen ${stepsT} hoch, nicht 10 oder 100. Das Komma hilft hier nicht.`;
+      ST.cur = to; ST.seen.add(to); ST.used = true;
+      $('#st-out').innerHTML = t;
+      return stDraw(to);
+    }
+    let t =`${fmt(ST.v, from)} in ${to}: ${stufen(w.n)} ${w.down ? 'runter' : 'rauf'}. ${w.down ? 'Runter heißt mal' : 'Rauf heißt geteilt'}: ${w.chain}.<br><b>${a} ${w.sym} ${grp(w.F)} = ${b}</b>, also ${fmt(ST.v, from)} = <b>${fmt(ST.v, to)}</b>.`;
     if (w.down) t += ' Kleinere Einheit, größere Zahl.';
     else {
       t += ` Größere Einheit, kleinere Zahl. Geteilt durch ${grp(w.F)} heißt: Komma ${dig(w.F)} ${dig(w.F) === 1 ? 'Stelle' : 'Stellen'} nach links`;
@@ -523,8 +563,9 @@ function chime(){
   const TAB = {
     m:{cols:['m', 'dm', 'cm', 'mm'], cf:[1000, 100, 10, 1], rd:['m', 'dm', 'cm', 'mm']},
     km:{cols:['km', '100 m', '10 m', '1 m'], cf:[1e6, 1e5, 1e4, 1000], rd:['km', null, null, 'm']},
-    kg:{cols:['kg', '100 g', '10 g', '1 g'], cf:[1000, 100, 10, 1], rd:['kg', null, null, 'g']},
-    t:{cols:['t', '100 kg', '10 kg', '1 kg'], cf:[1e6, 1e5, 1e4, 1000], rd:['t', null, null, 'kg']},
+    kg:{cols:['kg', '100 g', '10 g', '1 g'], cf:[1e6, 1e5, 1e4, 1000], rd:['kg', null, null, 'g']},
+    t:{cols:['t', '100 kg', '10 kg', '1 kg'], cf:[1e9, 1e8, 1e7, 1e6], rd:['t', null, null, 'kg']},
+    g:{cols:['g', '100 mg', '10 mg', '1 mg'], cf:[1000, 100, 10, 1], rd:['g', null, null, 'mg']},
     '€':{cols:['€', '10 ct', '1 ct'], cf:[100, 10, 1], rd:['€', null, 'ct']},
   };
   // stage 1: whole part, 2: written decimals, 3: zeros up to the read column, 4: read
@@ -561,7 +602,7 @@ function chime(){
     const F = U[big].f, i = Math.floor(v / F), rest = (v - i * F) / U[readU].f;
     return [i ? `${grp(i)} ${big}` : '', rest ? `${grp(rest)} ${readU}` : ''].filter(Boolean).join(' ');
   }
-  const PT_EX = [['3,45', 'm', 'cm'], ['0,8', 'm', 'cm'], ['2,5', 'kg', 'g'], ['1,005', 'kg', 'g'], ['4,05', '€', 'ct'], ['1,2', 'km', 'm'], ['2,75', 't', 'kg']];
+  const PT_EX = [['3,45', 'm', 'cm'], ['0,8', 'm', 'cm'], ['2,5', 'kg', 'g'], ['1,005', 'kg', 'g'], ['4,05', '€', 'ct'], ['1,2', 'km', 'm'], ['2,75', 't', 'kg'], ['0,25', 'g', 'mg']];
   const PT = {k:0, stage:0};
   const PNEXT = ['1. Vor dem Komma', '2. Nach dem Komma', '3. Lücken füllen', '4. Ablesen', 'Nächste Zahl'];
   function ptDraw(){
@@ -602,8 +643,9 @@ function chime(){
   const KQ_EX = [
     ['geld', '5', '€', '-', '78', 'ct'], ['laenge', '2', 'm', '+', '35', 'cm'], ['gewicht', '1,5', 'kg', '?', '1050', 'g'],
     ['laenge', '1,2', 'km', '-', '450', 'm'], ['gewicht', '2,5', 't', '-', '800', 'kg'], ['geld', '2,05', '€', '?', '250', 'ct'], ['laenge', '45', 'mm', '?', '4,5', 'cm'],
+    ['zeit', '2', 'h', '-', '45', 'min'], ['zeit', '1,5', 'h', '?', '100', 'min'], ['gewicht', '2', 'g', '-', '350', 'mg'], ['kalender', '2', 'Jahr', '-', '5', 'Monat'], ['zeit', '1', 'Tag', '-', '7', 'h'],
   ];
-  const CMPW = {geld:['mehr', 'gleich viel'], laenge:['länger', 'gleich lang'], gewicht:['schwerer', 'gleich schwer']};
+  const CMPW = {geld:['mehr', 'gleich viel'], laenge:['länger', 'gleich lang'], gewicht:['schwerer', 'gleich schwer'], zeit:['länger', 'gleich lang'], kalender:['länger', 'gleich lang']};
   const opSym = op => op === '-' ? '−' : op === '+' ? '+' : 'oder';
   // the unit both numbers are converted to: the smaller one, or smaller still if needed to get rid of the comma
   function commonUnit(a, ua, b, ub){
@@ -630,23 +672,25 @@ function chime(){
     const ol = $('#kq-steps'), a = parseQ(KQ.a, KQ.ua), b = parseQ(KQ.b, KQ.ub);
     if (isNaN(a) || isNaN(b)){
       const bad = isNaN(a) ? KQ.ua : KQ.ub, d = dig(U[bad].f);
-      ol.innerHTML = `<li><span class="k">Hoppla</span><span class="v warn">Schreib eine Zahl wie 2 oder 0,35. ${d ? `Bei ${bad} geht ${d === 1 ? 'höchstens eine Stelle' : `höchstens ${d} Stellen`} nach dem Komma.` : `Bei ${bad} gibt es kein Komma.`}</span></li>`;
+      ol.innerHTML = isT(bad) ? `<li><span class="k">Hoppla</span><span class="v warn">Schreib eine ganze Zahl wie 45, oder mit halben wie 1,5.</span></li>` : `<li><span class="k">Hoppla</span><span class="v warn">Schreib eine Zahl wie 2 oder 0,35. ${d ? `Bei ${bad} geht ${d === 1 ? 'höchstens eine Stelle' : `höchstens ${d} Stellen`} nach dem Komma.` : `Bei ${bad} gibt es kein Komma.`}</span></li>`;
       return;
     }
     const u = commonUnit(a, KQ.ua, b, KQ.ub), A = a / U[u].f, B = b / U[u].f;
     const line = (v, uu) => uu === u ? `${fmt(v, uu)} <span class="arrow">(schon in ${u})</span>` : `${fmt(v, uu)} <span class="arrow">→</span> <b>${fmt(v, u)}</b>`;
     const why = [KQ.ua, KQ.ub].filter(x => x !== u).map(x => { const w = way(x, u); return `${x} → ${u}: ${stufen(w.n)} runter, ${w.chain}`; });
-    let h = `<li><span class="k">1 Gleiche Einheit</span><span class="v">${line(a, KQ.ua)} &nbsp; und &nbsp; ${line(b, KQ.ub)}</span><span class="why">Alles in ${U[u].w}. ${why.length ? why.join('. ') + '.' : 'Beides hat schon dieselbe Einheit.'}</span></li>`;
+    let h = `<li><span class="k">1 Gleiche Einheit</span><span class="v">${line(a, KQ.ua)} &nbsp; und &nbsp; ${line(b, KQ.ub)}</span><span class="why">Alles in ${dat(u)}. ${why.length ? why.join('. ') + '.' : 'Beides hat schon dieselbe Einheit.'}</span></li>`;
     if (KQ.op === '?'){
       const s = A > B ? '>' : A < B ? '<' : '=', W = CMPW[KQ.sys];
-      h += `<li style="animation-delay:.15s"><span class="k">2 Vergleichen</span><span class="v">${grp(A)} ${u} ${s} ${grp(B)} ${u}</span><span class="why">Jetzt ist es leicht: gleiche Einheit, nur die Zahlen vergleichen.</span></li>`;
+      h += `<li style="animation-delay:.15s"><span class="k">2 Vergleichen</span><span class="v">${nu(A, u)} ${s} ${nu(B, u)}</span><span class="why">Jetzt ist es leicht: gleiche Einheit, nur die Zahlen vergleichen.</span></li>`;
       h += `<li style="animation-delay:.3s"><span class="k">Antwort</span><span class="v cres">${s === '=' ? `${fmt(a, KQ.ua)} und ${fmt(b, KQ.ub)} sind ${W[1]}.` : `${s === '>' ? fmt(a, KQ.ua) : fmt(b, KQ.ub)} ${s === '>' ? `sind ${W[0]} als ${fmt(b, KQ.ub)}` : `sind ${W[0]} als ${fmt(a, KQ.ua)}`}.`}</span></li>`;
     } else if (KQ.op === '-' && A < B){
-      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v warn">${grp(A)} ${u} − ${grp(B)} ${u} geht nicht: Da landest du unter 0. Tausch die Zahlen.</span></li>`;
+      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v warn">${nu(A, u)} − ${nu(B, u)} geht nicht: Da landest du unter 0. Tausch die Zahlen.</span></li>`;
     } else {
       const R = KQ.op === '-' ? A - B : A + B, r = R * U[u].f, big = biggerUnit(KQ.ua, KQ.ub), opS = KQ.op === '-' ? '−' : '+';
-      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v">${grp(A)} ${u} ${opS} ${grp(B)} ${u} = <span class="cres">${grp(R)} ${u}</span></span><span class="why">Ohne Komma, ganz normal. Probe: ${KQ.op === '-' ? `${grp(R)} + ${grp(B)} = ${grp(A)}` : `${grp(R)} − ${grp(B)} = ${grp(A)}`} ✓</span></li>`;
-      if (big !== u){
+      h += `<li style="animation-delay:.15s"><span class="k">2 Rechnen</span><span class="v">${nu(A, u)} ${opS} ${nu(B, u)} = <span class="cres">${nu(R, u)}</span></span><span class="why">Ohne Komma, ganz normal. Probe: ${KQ.op === '-' ? `${grp(R)} + ${grp(B)} = ${grp(A)}` : `${grp(R)} − ${grp(B)} = ${grp(A)}`} ✓</span></li>`;
+      if (big !== u && isT(u)){
+        if (r >= U[big].f) h += `<li style="animation-delay:.3s"><span class="k">3 Zurück</span><span class="v">${fmt(r, u)} <span class="arrow">→</span> <span class="cres">${mixT(r, big)}</span></span><span class="why">Pack immer ${fmt(U[big].f, u)} zu 1 ${big} zusammen. Bei der Zeit sind es nicht 10 oder 100!</span></li>`;
+      } else if (big !== u){
         const w = way(u, big);
         h += `<li style="animation-delay:.3s"><span class="k">3 Zurück</span><span class="v">${fmt(r, u)} <span class="arrow">→</span> <span class="cres">${fmt(r, big)}</span></span><span class="why">${u} → ${big}: ${stufen(w.n)} rauf, ${w.chain}. Das Komma rutscht ${dig(w.F)} ${dig(w.F) === 1 ? 'Stelle' : 'Stellen'} nach links.</span></li>`;
       }
@@ -655,7 +699,7 @@ function chime(){
   }
   KQ_EX.forEach(ex => {
     const [sys, a, ua, op, b, ub] = ex, c = document.createElement('button');
-    c.type = 'button'; c.className = 'chip'; c.textContent = `${a} ${ua} ${opSym(op)} ${b} ${ub}${op === '?' ? '?' : ''}`;
+    c.type = 'button'; c.className = 'chip'; c.textContent = `${a} ${lab(a, ua)} ${opSym(op)} ${b} ${lab(b, ub)}${op === '?' ? '?' : ''}`;
     c.addEventListener('click', () => { [KQ.sys, KQ.a, KQ.ua, KQ.op, KQ.b, KQ.ub] = ex; kqSys(); kqSync(); kqDraw(); });
     $('#kq-chips').appendChild(c);
   });
@@ -725,44 +769,69 @@ function chime(){
       () => { const B = rint(150, 240), A = B + rint(12, 70); return mkCalc(`Mia springt ${fmt(A * 10, 'm')} weit, Ben ${fmt(B * 10, 'm')}. Wie viele Zentimeter weiter springt Mia?`, A * 10, 'm', '-', B * 10, 'm', 'cm'); },
     ],
     gewicht:[
-      () => { const A = pick([1000, 2000]), B = rint(3, 17) * 50; return mkCalc(`In der Tüte sind ${A / 1000} kg Mehl. Für einen Kuchen braucht man ${B} g. Wie viel Gramm Mehl bleiben übrig?`, A, 'kg', '-', B, 'g', 'g'); },
-      () => { const A = pick([1500, 2500, 3000, 4500]), B = rint(2, 9) * 100; return mkCalc(`Ein Lastwagen hat ${fmt(A * 1000, 't')} Sand geladen. Er lädt ${B} kg ab. Wie viele Kilogramm sind noch auf dem Lastwagen?`, A * 1000, 't', '-', B * 1000, 'kg', 'kg'); },
-      () => { const A = rint(8, 15) * 1000 + pick([0, 500]), B = rint(3, 9) * 100; return mkCalc(`Ein Koffer wiegt ${fmt(A, 'kg')}. Dazu kommt eine Tasche mit ${B} g. Wie viel wiegt beides zusammen? Antworte in Kilogramm.`, A, 'kg', '+', B, 'g', 'kg'); },
+      () => { const A = pick([1000, 2000]), B = rint(3, 17) * 50; return mkCalc(`In der Tüte sind ${A / 1000} kg Mehl. Für einen Kuchen braucht man ${B} g. Wie viel Gramm Mehl bleiben übrig?`, A * 1000, 'kg', '-', B * 1000, 'g', 'g'); },
+      () => { const A = pick([1500, 2500, 3000, 4500]), B = rint(2, 9) * 100; return mkCalc(`Ein Lastwagen hat ${fmt(A * 1e6, 't')} Sand geladen. Er lädt ${B} kg ab. Wie viele Kilogramm sind noch auf dem Lastwagen?`, A * 1e6, 't', '-', B * 1e6, 'kg', 'kg'); },
+      () => { const A = rint(8, 15) * 1000 + pick([0, 500]), B = rint(3, 9) * 100; return mkCalc(`Ein Koffer wiegt ${fmt(A * 1000, 'kg')}. Dazu kommt eine Tasche mit ${B} g. Wie viel wiegt beides zusammen? Antworte in Kilogramm.`, A * 1000, 'kg', '+', B * 1000, 'g', 'kg'); },
+      () => { const A = rint(2, 5), B = rint(2, 9) * 100 + pick([0, 50]); return mkCalc(`In einer Dose sind ${A} g Vitaminpulver. Mia nimmt ${B} mg heraus. Wie viele Milligramm bleiben in der Dose?`, A * 1000, 'g', '-', B, 'mg', 'mg'); },
+      () => { const A = rint(2, 4) * 1000 + pick([0, 500]), B = rint(3, 9) * 50; return mkCalc(`Ein Brief wiegt ${fmt(A, 'g')}. Dazu klebt Ben einen Sticker mit ${B} mg. Wie viele Milligramm wiegt der Brief jetzt?`, A, 'g', '+', B, 'mg', 'mg'); },
+    ],
+    zeit:[
+      () => { const A = rint(2, 3), B = pick([25, 35, 40, 45, 50]); return mkCalc(`Ein Film dauert ${A} h. Nach ${B} min ist Pause. Wie viele Minuten dauert der Film noch?`, A * 3600, 'h', '-', B * 60, 'min', 'min'); },
+      () => { const A = pick([1, 2]), M = pick([15, 20, 40, 45]), B = pick([20, 35, 40, 50]); return mkCalc(`Lea übt ${A} h ${M} min Klavier, danach ${B} min Flöte. Wie viele Minuten übt sie zusammen?`, A * 3600 + M * 60, 'h', '+', B * 60, 'min', 'min'); },
+      () => { const A = rint(2, 4), B = rint(5, 11) * 10; return mkCalc(`Eine Sanduhr läuft ${A} min. ${B} s sind schon vorbei. Wie viele Sekunden läuft sie noch?`, A * 60, 'min', '-', B, 's', 's'); },
+      () => { const A = rint(2, 3), B = rint(2, 6); return mkCalc(`Die Ferien dauern ${A} Wochen. ${B} Tage sind schon vorbei. Wie viele Tage sind noch übrig?`, A * 604800, 'Woche', '-', B * 86400, 'Tag', 'Tag'); },
+    ],
+    kalender:[
+      () => { const A = rint(9, 11), M = rint(1, 5), B = A - rint(2, 4), N = rint(M + 1, 11); return mkCalc(`Mia ist ${nu(A, 'Jahr')} ${nu(M, 'Monat')} alt, ihr Bruder ${nu(B, 'Jahr')} ${nu(N, 'Monat')}. Wie viele Monate ist Mia älter?`, A * 12 + M, 'Jahr', '-', B * 12 + N, 'Jahr', 'Monat'); },
+      () => { const A = rint(2, 3), B = rint(4, 10); return mkCalc(`Ein Hund ist ${A} Jahre alt. Die Katze ist ${B} Monate jünger. Wie viele Monate ist die Katze alt?`, A * 12, 'Jahr', '-', B, 'Monat', 'Monat'); },
     ],
   };
   function mkConv(a, ua, ask, text){ return {kind:'conv', sys:U[ua].s, a, ua, ask, ans:a, text:text || `Wie viele ${U[ask].w} sind ${fmt(a, ua)}?`}; }
   const CONV_TRAP = [
     () => mkConv(rint(1, 9) * 100, 'm', 'cm'),
-    () => { const k = rint(1, 3), g = pick([rint(2, 9), rint(11, 95)]); return mkConv(k * 1000 + g, 'kg', 'g', `Wie viele Gramm sind ${k} kg ${g} g?`); },
+    () => { const k = rint(1, 3), g = pick([rint(2, 9), rint(11, 95)]); return mkConv((k * 1000 + g) * 1000, 'kg', 'g', `Wie viele Gramm sind ${k} kg ${g} g?`); },
+    () => { const k = rint(1, 4), m = pick([rint(2, 9) * 10, rint(11, 95)]); return mkConv(k * 1000 + m, 'g', 'mg', `Wie viele Milligramm sind ${k} g ${m} mg?`); },
+    () => mkConv((rint(1, 4) * 2 + 1) * 1800, 'h', 'min'),
+    () => { const h = rint(1, 3), m = pick([5, 10, 15, 20, 40, 45]); return mkConv(h * 3600 + m * 60, 'h', 'min', `Wie viele Minuten sind ${h} h ${m} min?`); },
+    () => { const j = rint(1, 3), m = rint(1, 11); return mkConv(j * 12 + m, 'Jahr', 'Monat', `Wie viele Monate sind ${nu(j, 'Jahr')} ${nu(m, 'Monat')}?`); },
     () => { const k = rint(1, 4), c = rint(1, 9); return mkConv(k * 1000 + c * 10, 'm', 'cm', `Wie viele Zentimeter sind ${k} m ${c} cm?`); },
-    () => mkConv(rint(1, 4) * 1000 + rint(1, 9) * 100, 'kg', 'g'),
+    () => mkConv((rint(1, 4) * 1000 + rint(1, 9) * 100) * 1000, 'kg', 'g'),
   ];
   const CONV_ANY = [
     () => mkConv(rint(1, 4) * 1000 + nonRound(11, 99) * 10, 'm', 'cm'),
     () => mkConv(rint(1, 9) * 100 + nonRound(1, 99), '€', 'ct'),
     () => mkConv((rint(1, 5) * 1000 + rint(1, 9) * 100) * 1000, 'km', 'm'),
     () => mkConv(nonRound(105, 499) * 10, 'cm', 'm'),
-    () => mkConv(rint(22, 98) * 50, 'g', 'kg'),
+    () => mkConv(rint(22, 98) * 50000, 'g', 'kg'),
+    () => mkConv(rint(2, 9) * 1000 + pick([0, 500]), 'g', 'mg'),
+    () => mkConv(rint(2, 9) * 1000, 'mg', 'g'),
+    () => mkConv(rint(2, 6) * 3600, 'min', 'h'),
+    () => mkConv(rint(2, 9) * 60, 'min', 's'),
+    () => mkConv(rint(2, 4) * 86400, 'Tag', 'h'),
+    () => mkConv(rint(2, 5) * 604800, 'Woche', 'Tag'),
+    () => mkConv(rint(2, 9) * 12, 'Jahr', 'Monat'),
     () => mkConv(nonRound(105, 999), 'ct', '€'),
     () => mkConv(rint(25, 180) * 10, 'mm', 'cm'),
   ];
   function mkCmp(){
-    const sys = pick(['gewicht', 'laenge', 'geld', 'laenge2']);
+    const sys = pick(['gewicht', 'laenge', 'geld', 'laenge2', 'zeit', 'zeit', 'kalender']);
     let a, ua, b, ub;
-    if (sys === 'gewicht'){ a = rint(1, 3) * 1000 + pick([500, 50, 250]); ua = 'kg'; ub = 'g'; b = a + pick([-450, -50, 0, 50, 450]); }
+    if (sys === 'gewicht'){ a = (rint(1, 3) * 1000 + pick([500, 50, 250])) * 1000; ua = 'kg'; ub = 'g'; b = a + pick([-450, -50, 0, 50, 450]) * 1000; }
+    else if (sys === 'zeit'){ const h = rint(1, 2), half = pick([0, 1]); a = h * 3600 + half * 1800; ua = 'h'; ub = 'min'; b = pick([a - 1800, a - 600, a, a + 900, (h * 100 + half * 50) * 60]); }
+    else if (sys === 'kalender'){ const j = rint(1, 3); a = j * 12 + pick([0, 6]); ua = 'Jahr'; ub = 'Monat'; b = pick([a - 2, a, a + 3, j * 10 + (a % 12 ? 5 : 0)]); }
     else if (sys === 'laenge'){ a = pick([800, 1200, 1500, 2050]); ua = 'm'; ub = 'cm'; b = a + pick([-100, -50, 0, 50, 300]); }
     else if (sys === 'laenge2'){ a = (rint(1, 3) * 1000 + pick([200, 500, 50])) * 1000; ua = 'km'; ub = 'm'; b = a + pick([-150, -50, 0, 50, 150]) * 1000; }
     else { a = rint(1, 4) * 100 + pick([5, 50, 25]); ua = '€'; ub = 'ct'; b = a + pick([-30, -5, 0, 45]); }
     const s = U[ua].s, W = CMPW[s];
-    const q = {gewicht:'Was ist schwerer', laenge:'Was ist länger', geld:'Was ist mehr Geld'}[s];
+    const q = {gewicht:'Was ist schwerer', laenge:'Was ist länger', geld:'Was ist mehr Geld', zeit:'Was dauert länger', kalender:'Was dauert länger'}[s];
     return {kind:'cmp', sys:s, a, ua, b, ub, cu:commonUnit(a, ua, b, ub), text:`${q}: ${fmt(a, ua)} oder ${fmt(b, ub)}?`, best:a > b ? 0 : a < b ? 1 : 2, eq:`Beides ${W[1]}`};
   }
 
   const ROUND = 10;
   let R = null, Q = null;
   function newRound(){
-    const g = shuffle(GEN.geld), l = shuffle(GEN.laenge), w = shuffle(GEN.gewicht);
-    const t = [pick(CONV_TRAP)(), g[0](), l[0](), mkCmp(), w[0](), pick(CONV_ANY)(), g[1](), mkCmp(), l[1](), w[1]()];
+    const g = shuffle(GEN.geld), l = shuffle(GEN.laenge), w = shuffle(GEN.gewicht), z = shuffle(GEN.zeit);
+    const t = [pick(CONV_TRAP)(), g[0](), l[0](), mkCmp(), w[0](), pick(CONV_ANY)(), z[0](), mkCmp(), pick([g[1], l[1], pick(GEN.kalender)])(), pick([w[1], z[1]])()];
     if (t[7].sys === t[3].sys) t[7] = mkCmp();
     R = {tasks:t.map(x => ({...x, firstOk:null})), i:0};
     start();
@@ -771,7 +840,7 @@ function chime(){
     const t = R.tasks[R.i];
     let opts;
     if (t.kind === 'conv'){
-      const w = way(t.ua, t.ask), other = w.sym === '·' ? ':' : '·', wf = w.F === 10 ? 100 : w.F / 10;
+      const w = way(t.ua, t.ask), other = w.sym === '·' ? ':' : '·', wf = isT(t.ua) ? (w.F === 100 ? 60 : 100) : w.F === 10 ? 100 : w.F / 10;
       opts = [{t:`${w.sym} ${grp(w.F)}`, ok:true}, {t:`${other} ${grp(w.F)}`}, {t:`${w.sym} ${grp(wf)}`}];
     } else {
       const units = STAIR[t.sys], ci = units.indexOf(t.cu), big = biggerUnit(t.ua, t.ub);
@@ -801,6 +870,8 @@ function chime(){
   function helpHTML(t){
     let h = miniStair(t.sys, t.kind === 'conv' ? [t.ua, t.ask] : [t.ua, t.ub, t.cu, t.ask || t.cu]);
     h += `<p>Runter heißt mal, rauf heißt geteilt.</p>`;
+    if (t.sys === 'zeit') h += `<p>Bei der Zeit: 1 Woche = 7 Tage, 1 Tag = 24 h, 1 h = 60 min, 1 min = 60 s. <b>Nicht 100!</b></p>`;
+    if (t.sys === 'kalender') h += `<p>1 Jahr = 12 Monate. <b>Nicht 10 oder 100!</b></p>`;
     if (t.kind === 'conv'){
       const big = TAB[t.ua] ? t.ua : TAB[t.ask] ? t.ask : null, small = big === t.ua ? t.ask : t.ua;
       if (big && TAB[big].rd.includes(small)){
@@ -808,22 +879,25 @@ function chime(){
         h += `<div class="ptw">${tableHTML(t.a, big, wd, small, 3, true)}</div><p>So steht ${fmt(t.a, t.ua)} in der Stellenwerttafel. ${big === t.ua ? `Lies bis zur Spalte ${small}.` : `Vor dem Komma steht alles bis zur Spalte ${big}.`}</p>`;
       }
       const w = way(t.ua, t.ask);
-      h += `<p>Rechne: <b>${num(t.a, t.ua)} ${w.sym} ${grp(w.F)}</b>.</p>`;
+      if (num(t.a, t.ua) === null){
+        const whole = Math.floor(t.a / U[t.ua].f), rest = t.a - whole * U[t.ua].f;
+        h += `<p>Erst die ganzen: <b>${whole} ${w.sym} ${grp(w.F)} = ${grp(whole * w.F)}</b>. Dann kommen noch ${fmt(rest, t.ask)} dazu.</p>`;
+      } else h += `<p>Rechne: <b>${num(t.a, t.ua)} ${w.sym} ${grp(w.F)}</b>.</p>`;
     } else {
       h += `<p><b>1.</b> Gleiche Einheit: ${convLine(t)}.</p>`;
       if (t.kind === 'cmp') h += `<p><b>2.</b> Jetzt vergleiche die Zahlen in ${t.cu}.</p>`;
       else {
-        h += `<p><b>2.</b> Rechne: <b>${grp(t.a / U[t.cu].f)} ${t.cu} ${t.op === '-' ? '−' : '+'} ${grp(t.b / U[t.cu].f)} ${t.cu}</b>.</p>`;
-        if (t.ask !== t.cu){ const w = way(t.cu, t.ask); h += `<p><b>3.</b> Zurück in ${U[t.ask].w}: ${w.chain}. Das Komma rutscht ${dig(w.F)} ${dig(w.F) === 1 ? 'Stelle' : 'Stellen'} nach links.</p>`; }
+        h += `<p><b>2.</b> Rechne: <b>${nu(t.a / U[t.cu].f, t.cu)} ${t.op === '-' ? '−' : '+'} ${nu(t.b / U[t.cu].f, t.cu)}</b>.</p>`;
+        if (t.ask !== t.cu && !isT(t.ask)){ const w = way(t.cu, t.ask); h += `<p><b>3.</b> Zurück in ${dat(t.ask)}: ${w.chain}. Das Komma rutscht ${dig(w.F)} ${dig(w.F) === 1 ? 'Stelle' : 'Stellen'} nach links.</p>`; }
       }
     }
     return h;
   }
   function probe(t){
     if (t.kind === 'conv') return `Probe auf der Treppe zurück: ${fmt(t.ans, t.ask)} = ${fmt(t.a, t.ua)} ✓`;
-    if (t.kind === 'cmp'){ const A = t.a / U[t.cu].f, B = t.b / U[t.cu].f; return `${grp(A)} ${t.cu} ${A > B ? '>' : A < B ? '<' : '='} ${grp(B)} ${t.cu} ✓`; }
+    if (t.kind === 'cmp'){ const A = t.a / U[t.cu].f, B = t.b / U[t.cu].f; return `${nu(A, t.cu)} ${A > B ? '>' : A < B ? '<' : '='} ${nu(B, t.cu)} ✓`; }
     const A = t.a / U[t.cu].f, B = t.b / U[t.cu].f, Rr = t.ans / U[t.cu].f;
-    return `Probe: ${t.op === '-' ? `${grp(Rr)} ${t.cu} + ${grp(B)} ${t.cu} = ${grp(A)} ${t.cu}` : `${grp(Rr)} ${t.cu} − ${grp(B)} ${t.cu} = ${grp(A)} ${t.cu}`} ✓`;
+    return `Probe: ${t.op === '-' ? `${nu(Rr, t.cu)} + ${nu(B, t.cu)} = ${nu(A, t.cu)}` : `${nu(Rr, t.cu)} − ${nu(B, t.cu)} = ${nu(A, t.cu)}`} ✓`;
   }
   function render(){
     const t = Q.t;
@@ -835,7 +909,7 @@ function chime(){
       if (t.kind === 'cmp'){
         h += `<h3>2. Vergleichen</h3><div class="ops three">${Q.c.map((o, i) => `<button type="button" class="op${o.state ? ' ' + o.state : ''}" data-c="${i}"${Q.step === 3 || o.state === 'wrong' ? ' disabled' : ''}>${o.t}</button>`).join('')}</div>`;
       } else {
-        h += `<h3>${t.kind === 'conv' ? '2. Umrechnen' : '2. Rechnen und 3. zurückrechnen'}</h3><div class="calc"><span>Antwort:</span><input id="ain" inputmode="decimal" autocomplete="off" aria-label="Antwort in ${U[t.ask].w}"${Q.step === 3 ? ' disabled' : ''} value="${Q.last || ''}"><span class="u">${t.ask}</span></div>`;
+        h += `<h3>${t.kind === 'conv' ? '2. Umrechnen' : '2. Rechnen und 3. zurückrechnen'}</h3><div class="calc"><span>Antwort:</span><input id="ain" inputmode="decimal" autocomplete="off" aria-label="Antwort in ${dat(t.ask)}"${Q.step === 3 ? ' disabled' : ''} value="${Q.last || ''}"><span class="u">${t.ask}</span></div>`;
       }
       if (Q.step === 2) h += `<div class="controls">${t.kind !== 'cmp' ? '<button class="btn" id="acheck" type="button">Prüfen</button>' : ''}<button class="btn ghost" id="atip" type="button"${Q.show ? ' disabled' : ''}>Zeig's mir</button></div>`;
       if (Q.show) h += `<div class="help">${helpHTML(t)}</div>`;
@@ -872,7 +946,7 @@ function chime(){
     $$('#qbody [data-c]').forEach(b => b.addEventListener('click', () => {
       if (Q.step !== 2) return;
       const k = +b.dataset.c, ok = k === t.best; firstTry(ok);
-      if (ok){ Q.c[k].state = 'right'; return solved(`Richtig! In ${U[t.cu].w}: ${convLine(t)}.`); }
+      if (ok){ Q.c[k].state = 'right'; return solved(`Richtig! In ${dat(t.cu)}: ${convLine(t)}.`); }
       Q.c[k].state = 'wrong'; Q.aCls = 'no'; Q.aMsg = `Noch nicht. Schau nicht auf die Länge der Zahl, sondern rechne erst beides in ${t.cu} um.`; render();
     }));
     const tip = $('#atip');
@@ -893,7 +967,8 @@ function chime(){
     if (ok) return solved(`Richtig! ${fmt(t.ans, t.ask)}.`);
     let msg = 'Noch nicht. Tipp auf „Zeig\'s mir“, wenn du Hilfe brauchst.';
     const other = STAIR[t.sys].find(u => u !== t.ask && parseQ(raw, u) === t.ans);
-    if (other) msg = `Fast! ${raw} ist die Zahl in ${U[other].w}. Gefragt ist ${U[t.ask].w}. ${(() => { const w = way(other, t.ask); return `Von ${other} zu ${t.ask}: ${w.chain}.`; })()}`;
+    if (other) msg = `Fast! ${raw} ist die Zahl in ${dat(other)}. Gefragt ist ${U[t.ask].w}. ${(() => { const w = way(other, t.ask); return `Von ${other} zu ${t.ask}: ${w.chain}.`; })()}`;
+    else if (isT(t.ask)) msg = `Noch nicht. Denk an die Zeit-Falle: ${t.sys === 'kalender' ? '1 Jahr = 12 Monate' : '1 h = 60 min, 1 min = 60 s, 1 Tag = 24 h'}, nicht 100. Tipp auf „Zeig's mir“, wenn du Hilfe brauchst.`;
     else if (isNaN(v)) msg = dig(U[t.ask].f) ? `Bei ${t.ask} gehen höchstens ${dig(U[t.ask].f)} Stellen nach dem Komma.` : `Bei ${t.ask} gibt es kein Komma.`;
     Q.aCls = 'no'; Q.aMsg = msg; render();
     const a2 = $('#ain'); if (a2) a2.select();
